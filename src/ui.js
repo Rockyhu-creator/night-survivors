@@ -1,4 +1,4 @@
-import { CONFIG, WEAPONS, PASSIVES, ARTIFACTS, expForLevel, loadBest, saveBest, formatTime, loadCollection, ALTAR, SKILL_TREE, BLOODLINES, ENEMY_TYPES, BOSSES, AFFIXES, loadSouls, buySkillNode, respecTree, buyUnlock, buyBloodlineUnlock, getSelectedBloodline, isBloodlineUnlocked, threatTier, PET_DEFS, PET_SHOP, buyPetUnlock, setSelectedPet, getSelectedPet, isUnlocked } from './data.js';
+import { CONFIG, WEAPONS, PASSIVES, ARTIFACTS, expForLevel, loadBest, saveBest, formatTime, loadCollection, ALTAR, SKILL_TREE, BLOODLINES, ENEMY_TYPES, BOSSES, AFFIXES, RUN_MILESTONES, loadSouls, buySkillNode, respecTree, buyUnlock, buyBloodlineUnlock, getSelectedBloodline, isBloodlineUnlocked, threatTier, PET_DEFS, PET_SHOP, buyPetUnlock, setSelectedPet, getSelectedPet, isUnlocked } from './data.js';
 import { buildCollectionData } from './evolution.js';
 import { sprite, drawAffixBadge, ensureLazy, safeIconURL } from './assets.js';
 
@@ -324,12 +324,20 @@ export class UIManager {
     return safeIconURL(key, key);
   }
 
+  // 三选一屏（升级/命运抉择共用 #levelup-screen）兜底隐藏（P0 修 bug）：
+  // showTitle/startGame/showGameOver/showVictory 原先都不隐藏它，死亡/退出后三选一会悬浮残留
+  hideLevelupScreen() {
+    document.getElementById('levelup-screen')?.classList.add('hidden');
+  }
+
   showTitle() {
     this.titleScreen.classList.remove('hidden');
     this.gameoverScreen.classList.add('hidden');
     this.victoryScreen.classList.add('hidden');
     this.hud.classList.add('hidden');
     this.hideLootBeacon();
+    this.hideLevelupScreen();
+    this.updateUltButton(); // 奥义按钮不在 #hud 内，回标题/结算时需显式隐藏
     const best = loadBest();
     if (best) {
       this.bestRecordEl.classList.remove('hidden');
@@ -421,6 +429,7 @@ export class UIManager {
     this.victoryScreen.classList.add('hidden');
     this.hud.classList.remove('hidden');
     this.hideLootBeacon();
+    this.hideLevelupScreen();
     this.refreshLoadout();
     this.refreshThreatBadge(); // TL 本局已定档，只在开局刷一次，不进每帧 update
   }
@@ -460,6 +469,7 @@ export class UIManager {
     this.updateLootBeacon();
     this.updateEliteBeacons();
     this.updateCombo(); // v4.0 P4-2 连杀计数 HUD
+    this.updateUltButton(); // P0 奥义按钮 CD 同步（触屏端按钮，桌面端走 Q 键）
   }
 
   // 连杀计数 HUD（v4.0 P4-2）：居中显示「连杀 ×N」，颜色分级 白→金→红。
@@ -837,6 +847,112 @@ export class UIManager {
     container.appendChild(grid);
   }
 
+  // 结算屏追加「Build 复盘」区块（P0）：武器/进化树 + DPS 峰值/总伤害 + 击杀构成 + 里程碑徽章
+  // 复用既有 .stats-section-title / .stat-line 样式；缺图图标走 iconURL→safeIconURL 占位不崩
+  _appendBuildReview(container) {
+    const game = this.game;
+    const player = game.player;
+    const title = document.createElement('p');
+    title.className = 'stats-section-title';
+    title.textContent = 'Build 复盘';
+    container.appendChild(title);
+
+    // ① 武器/进化树图标行（含槽外固有与神器）
+    const iconsRow = document.createElement('div');
+    iconsRow.className = 'stats-grid in-result';
+    iconsRow.style.display = 'flex';
+    iconsRow.style.flexWrap = 'wrap';
+    iconsRow.style.gap = '8px';
+    const wlist = [...player.weapons, ...player.innateWeapons];
+    if (wlist.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'stat-line';
+      empty.innerHTML = '<b>装备</b><span>（无）</span>';
+      iconsRow.appendChild(empty);
+    }
+    for (const w of wlist) {
+      const def = WEAPONS[w.id] || ARTIFACTS[w.id];
+      if (!def) continue;
+      const cell = document.createElement('div');
+      cell.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      const img = document.createElement('img');
+      img.src = this.iconURL(def.icon);
+      img.alt = def.name;
+      img.style.cssText = 'width:28px;height:28px;image-rendering:pixelated;';
+      const lv = document.createElement('span');
+      lv.style.cssText = 'font-size:11px;color:#c8b8e0;';
+      lv.textContent = (w.artifact ? '✦' : `LV.${w.level}`) + (w.innate ? '(免)' : '');
+      cell.append(img, lv);
+      cell.title = def.name;
+      iconsRow.appendChild(cell);
+    }
+    container.appendChild(iconsRow);
+
+    // ② DPS 峰值 / 总伤害
+    const dpsRow = document.createElement('div');
+    dpsRow.className = 'stat-line';
+    dpsRow.innerHTML = `<b>DPS 峰值</b><span>${Math.round(game.dpsPeak || 0)}  ·  总伤害 ${Math.round(game.damageDealt || 0)}</span>`;
+    container.appendChild(dpsRow);
+
+    // ③ 击杀构成（按怪种 Top 6）
+    const kb = game.killsByType || {};
+    const topTypes = Object.entries(kb).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const killRow = document.createElement('div');
+    killRow.className = 'stat-line';
+    const killText = topTypes.length > 0
+      ? topTypes.map(([id, n]) => `${(ENEMY_TYPES[id] && ENEMY_TYPES[id].name) || id} ×${n}`).join(' · ')
+      : '（本局无击杀）';
+    killRow.innerHTML = `<b>击杀构成</b><span>${killText}</span>`;
+    container.appendChild(killRow);
+
+    // ④ 本局里程碑徽章
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'stat-line';
+    const ms = (game.runMilestones || []).map((id) => RUN_MILESTONES.find((m) => m.id === id)).filter(Boolean);
+    badgeRow.innerHTML = `<b>里程碑</b><span>${ms.length > 0 ? ms.map((m) => m.name).join(' · ') : '（未达成）'}</span>`;
+    container.appendChild(badgeRow);
+    if (ms.length > 0) {
+      const badgeIcons = document.createElement('div');
+      badgeIcons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;';
+      for (const m of ms) {
+        const cell = document.createElement('div');
+        cell.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;';
+        const img = document.createElement('img');
+        img.src = this.iconURL(m.icon);
+        img.alt = m.name;
+        img.style.cssText = 'width:32px;height:32px;image-rendering:pixelated;';
+        const name = document.createElement('span');
+        name.style.cssText = 'font-size:10px;color:#d4af37;';
+        name.textContent = m.name;
+        cell.append(img, name);
+        badgeIcons.appendChild(cell);
+      }
+      container.appendChild(badgeIcons);
+    }
+  }
+
+  // 奥义按钮 HUD 同步（P0）：按钮由 MobileControls 动态创建（仅触屏端存在），桌面端走 Q 键。
+  // 沿用 _hudCache 模式：值变化才写 DOM，避免每帧重排。
+  updateUltButton() {
+    if (!this._ultBtn) this._ultBtn = document.getElementById('ult-btn');
+    const btn = this._ultBtn;
+    if (!btn) return;
+    const g = this.game;
+    const bl = BLOODLINES.find((b) => b.id === g.bloodline) || BLOODLINES[0];
+    const ult = bl && bl.ult;
+    const active = g.state === 'playing' && !!ult;
+    if (!active) {
+      if (!this._ultHidden) { btn.classList.add('hidden'); this._ultHidden = true; }
+      return;
+    }
+    if (this._ultHidden) { btn.classList.remove('hidden'); this._ultHidden = false; }
+    const remaining = Math.max(0, (g.ultReadyAt || 0) - g.time);
+    const ready = remaining <= 0;
+    if (btn.disabled !== !ready) btn.disabled = !ready;
+    const label = ready ? ult.name : `${Math.ceil(remaining)}s`;
+    if (this._ultLabel !== label) { this._ultLabel = label; btn.textContent = label; }
+  }
+
   showGameOver(reason = 'defeat') {
     const game = this.game;
     this.hud.classList.add('hidden');
@@ -876,6 +992,9 @@ export class UIManager {
       this.finalStatsEl.appendChild(div);
     }
     this._appendFinalAttributes(this.finalStatsEl);
+    this._appendBuildReview(this.finalStatsEl);
+    this.hideLevelupScreen();
+    this.updateUltButton(); // 奥义按钮不在 #hud 内，结算时显式隐藏
     this.gameoverScreen.classList.remove('hidden');
   }
 
@@ -909,6 +1028,9 @@ export class UIManager {
       this.victoryStatsEl.appendChild(div);
     }
     this._appendFinalAttributes(this.victoryStatsEl);
+    this._appendBuildReview(this.victoryStatsEl);
+    this.hideLevelupScreen();
+    this.updateUltButton(); // 奥义按钮不在 #hud 内，结算时显式隐藏
     this.victoryScreen.classList.remove('hidden');
   }
 

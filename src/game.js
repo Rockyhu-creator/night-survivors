@@ -1,4 +1,4 @@
-import { CONFIG, DIFFICULTIES, expForLevel, expScaleForTime, unlockInCollection, SOUL_REWARDS, ALTAR, SKILL_TREE, BLOODLINES, ENDGAME_BOSS_TIME, GAME_HARD_CAP, loadSouls, saveSouls, addSouls, isUnlocked, getSelectedBloodline, setSelectedBloodline, isBloodlineUnlocked, grantAchievement, computeAutoThreat, threatTier, TL_SOUL_MUL_PER_LEVEL, TL_EXP_MUL_PER_LEVEL, getSelectedPet } from './data.js';
+import { CONFIG, DIFFICULTIES, expForLevel, expScaleForTime, unlockInCollection, SOUL_REWARDS, ALTAR, SKILL_TREE, BLOODLINES, FATE_EVENTS, RUN_MILESTONES, ENDGAME_BOSS_TIME, GAME_HARD_CAP, loadSouls, saveSouls, addSouls, isUnlocked, getSelectedBloodline, setSelectedBloodline, isBloodlineUnlocked, grantAchievement, computeAutoThreat, threatTier, TL_SOUL_MUL_PER_LEVEL, TL_EXP_MUL_PER_LEVEL, getSelectedPet } from './data.js';
 import { loadAssets, loadAssetsLazy, sprite } from './assets.js';
 import { Input, Camera } from './engine.js';
 import { Player, EnemyManager } from './entities.js';
@@ -6,6 +6,7 @@ import { WeaponSystem } from './weapons.js';
 import { PickupSystem, FXSystem } from './systems.js';
 import { PetSystem } from './pet.js';
 import { UpgradeSystem } from './upgrade.js';
+import { fireUlt } from './ultimates.js';
 import { UIManager } from './ui.js';
 import { findEvolvableRecipe, performEvolution } from './evolution.js';
 import { AudioManager } from './audio.js';
@@ -61,6 +62,16 @@ export class Game {
     this.totalSouls = 0;
     this.combo = 0;          // v4.0 P4-2 连杀计数（startRun 重置）
     this.comboTimer = 0;     // 连杀窗口倒计时（秒）
+    // ===== P0 新增：奥义 / 命运抉择 / Build 复盘（startRun 统一重置）=====
+    this.ultReadyAt = 0;     // 奥义就绪时刻（固定 CD：time >= ultReadyAt 即可释放）
+    this.ultCount = 0;       // 本局奥义释放次数（里程碑 badge_ultimate 用）
+    this.fateTimer = 0;      // 命运抉择倒计时（首发 ≈150s，之后 2~3min 随机重掷）
+    this.damageDealt = 0;    // 本局总伤害（weapons.hitEnemy 埋点累加）
+    this.dpsPeak = 0;        // DPS 峰值（step 内 1s 滚动窗口采样）
+    this._dpsSampleTimer = 1;
+    this._dpsWindowBase = 0; // 上个采样窗口的 damageDealt 基线
+    this.runMilestones = []; // 本局获得的里程碑徽章 id 列表（结算展示）
+    this._milestoneFired = new Set(); // 已触发里程碑（防重复，仿 bossSpawned）
     this.difficulty = DIFFICULTIES.normal;
     this.bloodline = 'wanderer';
     // v4.0 P1 威胁等级 TL：threatAuto=局外投入折算(只读)，threatWager=玩家开局偏移(可负=下调兜底)，
@@ -306,6 +317,16 @@ export class Game {
     this.runBountySouls = 0; // v4.0 P4-1：本局精英悬赏累计灵魂（结算时并入奖励）
     this.combo = 0;          // v4.0 P4-2 连杀计数
     this.comboTimer = 0;     // 连杀窗口倒计时（秒）
+    // P0 新增：奥义 / 命运抉择 / Build 复盘 每局重置
+    this.ultReadyAt = 0;
+    this.ultCount = 0;
+    this.fateTimer = 150;         // 命运抉择首发 ≈150s [校准]
+    this.damageDealt = 0;
+    this.dpsPeak = 0;
+    this._dpsSampleTimer = 1;
+    this._dpsWindowBase = 0;
+    this.runMilestones = [];
+    this._milestoneFired = new Set();
     this.state = 'playing';
   }
 
@@ -327,8 +348,9 @@ export class Game {
       this.ui.update(dt);
     } else if (this.state === 'title' || this.state === 'gameover') {
       this.renderBackdropOnly(dt);
-    } else if (this.state === 'upgrading' || this.state === 'paused') {
-      this.lastTs = 0; // 暂停/升级期间持续重置时间基准，恢复时 dt 从零起步，不累加快进
+    } else if (this.state === 'upgrading' || this.state === 'paused' || this.state === 'choice') {
+      // paused / 升级三选一 / 命运抉择：停 sim；lastTs 持续重置，恢复时 dt 从零起步不累加快进
+      this.lastTs = 0;
       this.render();
     }
 
@@ -370,6 +392,9 @@ export class Game {
       this.togglePause();
     } else if (e.code === 'KeyM') {
       this.toggleMute();
+    } else if (e.code === 'KeyQ') {
+      // P0 奥义：仅 playing 态触发（triggerUlt 内部再做就绪校验）
+      if (this.state === 'playing') this.triggerUlt();
     } else if (e.code === 'Tab' || e.code === 'KeyC') {
       // S 档属性面板：仅暂停态下可开关；state 保持 paused
       if (this.state === 'paused') {
@@ -414,6 +439,7 @@ export class Game {
       this.comboTimer -= dt;
       if (this.comboTimer <= 0) { this.comboTimer = 0; this.combo = 0; }
     }
+    this._updateRunSystems(dt);
     this.processLevelUps();
     if (this.player.hp <= 0) this.gameOver();
     // 15 分钟硬上限：终局 Boss 已降临且到点仍未击败 → 超时失败
@@ -452,6 +478,72 @@ export class Game {
   resumeFromUpgrade() {
     this.state = 'playing';
     this.lastTs = 0;
+  }
+
+  // ===== P0 新增：奥义 / 命运抉择 / DPS 采样 / 里程碑 =====
+  // 每固定步统一驱动（仅 playing 态经 step() 调用）
+  _updateRunSystems(dt) {
+    // DPS 采样：1s 滚动窗口，窗口伤害差值 = 过去 1s DPS，记录峰值（结算 Build 复盘用）
+    this._dpsSampleTimer -= dt;
+    if (this._dpsSampleTimer <= 0) {
+      this._dpsSampleTimer += 1;
+      const dps = (this.damageDealt || 0) - (this._dpsWindowBase || 0);
+      this._dpsWindowBase = this.damageDealt || 0;
+      if (dps > this.dpsPeak) this.dpsPeak = dps;
+    }
+    // 命运抉择定时：到点弹三选一（state 置 'choice' 停 sim，选完 applyFateEvent 恢复）。
+    // 递减与触发分离：若同帧被升级三选一顶掉，fateTimer 已 ≤0，恢复 playing 后仍会补弹（不吞事件）。
+    if (this.fateTimer > 0) this.fateTimer -= dt;
+    if (this.fateTimer <= 0 && this.state === 'playing') this.openFateChoice();
+    // 局内里程碑：阈值一次性触发（Set 防重复，仿 bossSpawned），toast 提示 + 结算展示
+    for (const m of RUN_MILESTONES) {
+      if (this._milestoneFired.has(m.id)) continue;
+      let ok = false;
+      try { ok = m.check(this); } catch { ok = false; }
+      if (ok) {
+        this._milestoneFired.add(m.id);
+        this.runMilestones.push(m.id);
+        this.ui.showToast(`徽章达成 · ${m.name}`);
+      }
+    }
+  }
+
+  // 释放当前血裔奥义。返回是否成功释放（供 HUD/测试断言）
+  triggerUlt() {
+    if (this.state !== 'playing') return false;
+    const bl = BLOODLINES.find((b) => b.id === this.bloodline) || BLOODLINES[0];
+    const ult = bl && bl.ult;
+    if (!ult) return false;                       // 无奥义血裔（理论不存在，防御）
+    if (this.time < this.ultReadyAt) return false; // 固定 CD 未就绪（不乘 cooldownMul）
+    fireUlt(this, bl.id);
+    this.ultReadyAt = this.time + ult.cd;
+    this.ultCount += 1;
+    this.ui.showToast(`${ult.name}!`);
+    this.camera.addShake(0.5);
+    this.audio.evolve(); // 奥义反馈音（复用进化音效，避免新增音频资产）
+    return true;
+  }
+
+  // 命运抉择：抽 3 个事件打开 UI（复用升级三选一渲染器，mode='fate'）
+  openFateChoice() {
+    const pool = [...FATE_EVENTS];
+    const picked = [];
+    while (picked.length < 3 && pool.length > 0) {
+      const i = Math.floor(Math.random() * pool.length);
+      picked.push(pool.splice(i, 1)[0]);
+    }
+    if (picked.length === 0) { this.fateTimer = 150; return; }
+    this.state = 'choice';
+    this.upgrade.openFate(picked);
+  }
+
+  // 选中命运事件：apply（永久小幅乘区）→ 重置计时 → 恢复 playing
+  applyFateEvent(ev) {
+    if (!ev) return;
+    try { ev.apply(this); } catch { /* 事件异常不中断对局 */ }
+    this.fateTimer = 120 + Math.random() * 60; // 之后 2~3min 随机重掷 [校准]
+    this.audio.uiClick();
+    this.resumeFromUpgrade();
   }
 
   gainExp(amount) {

@@ -627,6 +627,31 @@ html, body {
 .touch-device #touch-pause-btn:not(.hidden) { display: flex; }
 #touch-pause-btn:active { background: rgba(212, 175, 55, 0.3); }
 
+/* P0 奥义按钮：仅触屏端显示（桌面端走 Q 键）；右下角大按钮，CD 期间 disabled 由 JS 同步 */
+#ult-btn {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  min-width: 76px; height: 56px;
+  padding: 0 12px;
+  background: rgba(46, 20, 48, 0.85);
+  border: 2px solid rgba(192, 96, 160, 0.6);
+  color: var(--bone);
+  font-size: 13px;
+  border-radius: 10px;
+  z-index: 50;
+  cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  touch-action: manipulation;
+}
+.touch-device #ult-btn:not(.hidden) { display: flex; }
+#ult-btn:active { background: rgba(192, 96, 160, 0.35); }
+#ult-btn:disabled {
+  opacity: 0.45;
+  border-color: rgba(192, 96, 160, 0.3);
+  cursor: default;
+}
+
 /* 桌面端 HUD 暂停按钮：右上角，紧邻静音按钮左侧（触屏端复用 #touch-pause-btn，本按钮在 .touch-device 下隐藏） */
 #btn-pause {
   position: absolute;

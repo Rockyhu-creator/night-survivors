@@ -126,6 +126,32 @@ const files = {
   pet_amer_butt_0: 'pet_amer_butt_0.png',
   pet_amer_butt_1: 'pet_amer_butt_1.png',
   pet_amer_butt_2: 'pet_amer_butt_2.png',
+
+  // v5.14 可玩性三件套：血裔奥义图标（6）
+  ult_wanderer: 'ult_wanderer.png',
+  ult_saint: 'ult_saint.png',
+  ult_berserker: 'ult_berserker.png',
+  ult_thunder: 'ult_thunder.png',
+  ult_bloodthirsty: 'ult_bloodthirsty.png',
+  ult_apostle: 'ult_apostle.png',
+  // 命运抉择事件图标（8）
+  event_bloodpact: 'event_bloodpact.png',
+  event_soultrade: 'event_soultrade.png',
+  event_forbidden: 'event_forbidden.png',
+  event_nightgift: 'event_nightgift.png',
+  event_slaughter: 'event_slaughter.png',
+  event_swiftblade: 'event_swiftblade.png',
+  event_ironwill: 'event_ironwill.png',
+  event_harvest: 'event_harvest.png',
+  // 结算里程碑徽章（8）
+  badge_firstblood: 'badge_firstblood.png',
+  badge_survivor: 'badge_survivor.png',
+  badge_bosslayer: 'badge_bosslayer.png',
+  badge_evolved: 'badge_evolved.png',
+  badge_flawless: 'badge_flawless.png',
+  badge_slayer1000: 'badge_slayer1000.png',
+  badge_nightfall: 'badge_nightfall.png',
+  badge_ultimate: 'badge_ultimate.png',
 };
 
 const images = {};
@@ -146,6 +172,12 @@ const LAZY_KEYS = new Set([
   'pet_orange_urine_0', 'pet_orange_urine_1',
   'pet_amer_follow_0', 'pet_amer_follow_1', 'pet_amer_pickup_0', 'pet_amer_pickup_1',
   'pet_amer_butt_0', 'pet_amer_butt_1', 'pet_amer_butt_2',
+  // 可玩性三件套图标：奥义 HUD / 抉择弹窗 / 结算页才用，非开局必需
+  'ult_wanderer', 'ult_saint', 'ult_berserker', 'ult_thunder', 'ult_bloodthirsty', 'ult_apostle',
+  'event_bloodpact', 'event_soultrade', 'event_forbidden', 'event_nightgift',
+  'event_slaughter', 'event_swiftblade', 'event_ironwill', 'event_harvest',
+  'badge_firstblood', 'badge_survivor', 'badge_bosslayer', 'badge_evolved',
+  'badge_flawless', 'badge_slayer1000', 'badge_nightfall', 'badge_ultimate',
 ]);
 // 关键集 = files 中除懒加载键外的全部（含 player/passive/art/weapon/敌人/gem/ground/decal/chest/各 menu 图标 等）
 const CRITICAL_KEYS = Object.keys(files).filter((k) => !LAZY_KEYS.has(k));

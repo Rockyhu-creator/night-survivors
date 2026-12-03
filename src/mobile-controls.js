@@ -16,6 +16,7 @@ export class MobileControls {
     document.getElementById('touch-zone')?.remove();
     document.getElementById('joystick-base')?.remove();
     document.getElementById('touch-pause-btn')?.remove();
+    document.getElementById('ult-btn')?.remove();
 
     // 触摸层：覆盖左半屏，接收 pointerdown 触发浮动摇杆
     // 用透明 div 而非绑在 canvas 上，避免和游戏渲染事件冲突
@@ -39,7 +40,13 @@ export class MobileControls {
     this.pauseBtn.setAttribute('aria-label', '暂停');
     this.pauseBtn.textContent = '⏸';
 
-    document.getElementById('app').append(this.touchZone, this.joyBase, this.pauseBtn);
+    // P0 奥义按钮：文本/禁用态/显隐由 UIManager.updateUltButton 每帧同步（值变化才写 DOM）
+    this.ultBtn = document.createElement('button');
+    this.ultBtn.id = 'ult-btn';
+    this.ultBtn.classList.add('hidden');
+    this.ultBtn.setAttribute('aria-label', '奥义');
+
+    document.getElementById('app').append(this.touchZone, this.joyBase, this.pauseBtn, this.ultBtn);
   }
 
   enable() {
@@ -64,6 +71,12 @@ export class MobileControls {
       }
     };
     this.pauseBtn.addEventListener('click', this._onPauseClick);
+
+    // 奥义按钮（P0）：仅 playing 态触发；CD 校验在 game.triggerUlt 内部
+    this._onUltClick = () => {
+      if (this.game.state === 'playing') this.game.triggerUlt();
+    };
+    this.ultBtn.addEventListener('click', this._onUltClick);
   }
 
   disable() {
@@ -71,11 +84,13 @@ export class MobileControls {
     this.enabled = false;
     this.touchZone.classList.add('hidden');
     this.pauseBtn.classList.add('hidden');
+    this.ultBtn.classList.add('hidden');
     this.touchZone.removeEventListener('pointerdown', this._onDown);
     this.touchZone.removeEventListener('pointermove', this._onMove);
     this.touchZone.removeEventListener('pointerup', this._onUp);
     this.touchZone.removeEventListener('pointercancel', this._onUp);
     this.pauseBtn.removeEventListener('click', this._onPauseClick);
+    this.ultBtn.removeEventListener('click', this._onUltClick);
     this.game.input.setVirtualInput(0, 0);
     this.hideJoystick();
   }

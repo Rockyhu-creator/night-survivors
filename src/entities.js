@@ -65,12 +65,15 @@ export class Player {
     this.iframes = 0;
     this.slowTimer = 0;               // 减速 debuff 剩余时长（秒）；0 = 无减速（P3-0c）
     this.slowMul = 1;                 // 减速乘区（<1 变慢）；到期复位为 1 防陈旧残留
+    // 奥义 haste 通道（P0 新增）：短时移速增益（>1 加速）；默认零值 = 行为逐字节不变
+    this.hasteTimer = 0;              // 血怒剩余时长（秒）
+    this.hasteMul = 1;                // 移速乘区（>1 加速）；到期复位为 1
     this.facing = 1;
     this.walkTime = 0;
     this.moving = false;
   }
 
-  get speed() { return this.baseSpeed * this.speedMul * (this.slowTimer > 0 ? this.slowMul : 1); }
+  get speed() { return this.baseSpeed * this.speedMul * (this.slowTimer > 0 ? this.slowMul : 1) * (this.hasteTimer > 0 ? this.hasteMul : 1); }
   get magnetRange() { return this.baseMagnet * this.magnetMul; }
 
   // 暴击结算：返回 { damage, isCrit }。所有「对敌伤害」必须先经此函数（含 DOT 每 tick）。
@@ -94,6 +97,8 @@ export class Player {
     }
     this.iframes = Math.max(0, this.iframes - dt);
     if (this.slowTimer > 0) { this.slowTimer -= dt; if (this.slowTimer <= 0) this.slowMul = 1; }  // P3-0c：减速计时递减+到期复位，口径与敌人侧 L594 一致
+    // 奥义 haste 计时递减 + 到期复位（与 slowTimer 同口径）
+    if (this.hasteTimer > 0) { this.hasteTimer -= dt; if (this.hasteTimer <= 0) this.hasteMul = 1; }
     // 血色再生：持续回血（封顶 maxHp），死亡后不再回
     if (this.regenRate > 0 && this.hp > 0) {
       this.hp = Math.min(this.maxHp, this.hp + this.regenRate * dt);

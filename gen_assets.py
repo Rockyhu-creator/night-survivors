@@ -67,6 +67,15 @@ AI_OWNED = {
     "passive_greed.png", "passive_guard.png", "passive_regen.png",
     "passive_critrate.png", "passive_critdmg.png", "passive_shield.png",
     "passive_shieldregen.png", "passive_armor.png", "passive_dodge.png",
+    # 血裔主动技「奥义」icon（6 张，由 gen_feature_icons.py 从 AI 原图像素化生成）
+    "ult_wanderer.png", "ult_berserker.png", "ult_thunder.png", "ult_bloodthirsty.png",
+    "ult_saint.png", "ult_apostle.png",
+    # 命运抉择事件 icon（8 张，由 gen_feature_icons.py 从 AI 原图像素化生成）
+    "event_bloodpact.png", "event_soultrade.png", "event_forbidden.png", "event_nightgift.png",
+    "event_slaughter.png", "event_swiftblade.png", "event_ironwill.png", "event_harvest.png",
+    # 里程碑徽章 icon（8 张，由 gen_feature_icons.py 从 AI 原图像素化生成）
+    "badge_firstblood.png", "badge_survivor.png", "badge_bosslayer.png", "badge_evolved.png",
+    "badge_flawless.png", "badge_slayer1000.png", "badge_nightfall.png", "badge_ultimate.png",
     # 技能树入口图标（外部程序化脚本生成，防止被全量生成器覆盖）
     "skilltree_menu.png",
     # 技能树 39 节点图标（gen_skilltree_icons.py 程序化生成）

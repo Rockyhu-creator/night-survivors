@@ -707,36 +707,49 @@ export const BLOODLINES = [
     id: 'wanderer', name: '流浪者', icon: 'portrait_wanderer',
     desc: '均衡起手 · 血之飞刃 + 微幅全能力',
     weapon: 'blade', cost: 0, hidden: false,
+    // 奥义（P0 新增）：固定 CD（不乘 cooldownMul，防冷却流刷奥义）；数值 [校准] 待真机验证
+    ult: { id: 'ult_wanderer', name: '血刃风暴', icon: 'ult_wanderer', cd: 60,
+      desc: '向四周掷出环形血刃,并以爆发收尾' },
     apply: (g) => { g.player.damageMul += 0.05; g.player.maxHp += 5; },
   },
   {
     id: 'saint', name: '圣徒', icon: 'portrait_saint',
     desc: '圣水起手（槽外固有·不占武器槽） · 范围与持续 +20%',
     weapon: 'holywater', innate: true, cost: 80, hidden: false,
+    ult: { id: 'ult_saint', name: '圣钟震荡', icon: 'ult_saint', cd: 75,
+      desc: '敲响圣钟,以自身为中心震荡大范围圣域并回复少量生命' },
     apply: (g) => { g.player.areaMul *= 1.20; },
   },
   {
     id: 'berserker', name: '狂战', icon: 'portrait_berserker',
     desc: '战斧起手 · 攻速 +12% · 移速 +6%',
     weapon: 'axe', cost: 120, hidden: false,
+    ult: { id: 'ult_berserker', name: '血怒冲刺', icon: 'ult_berserker', cd: 60,
+      desc: '向最近敌人突进爆发,随后进入短时血怒(移速提升)' },
     apply: (g) => { g.player.cooldownMul *= 0.88; g.player.speedMul += 0.06; },
   },
   {
     id: 'thunder', name: '雷巫', icon: 'portrait_thunder',
     desc: '雷霆起手 · 冷却缩减 +20%',
     weapon: 'lightning', cost: 160, hidden: false,
+    ult: { id: 'ult_thunder', name: '雷霆审判', icon: 'ult_thunder', cd: 70,
+      desc: '对最近的多个敌人连续降下落雷' },
     apply: (g) => { g.player.cooldownMul *= 0.80; },
   },
   {
     id: 'bloodthirsty', name: '嗜血者', icon: 'portrait_bloodthirsty',
     desc: '长鞭起手 · 命中回血 + 伤害 +5%',
     weapon: 'whip', cost: 200, hidden: false,
+    ult: { id: 'ult_bloodthirsty', name: '血色鞭舞', icon: 'ult_bloodthirsty', cd: 65,
+      desc: '挥出 X 形四向鞭舞横扫战场,命中越多回复越多' },
     apply: (g) => { g.player.lifesteal += 1.5; g.player.damageMul += 0.05; },
   },
   {
     id: 'apostle', name: '永夜使徒', icon: 'portrait_apostle',
     desc: '永夜光环起手（槽外固有·不占武器槽） · 高难高回报: 伤害+30% · 移速+25% · 冷却-25% · 生命-20%',
     weapon: 'aura', innate: true, cost: 260, hidden: true,
+    ult: { id: 'ult_apostle', name: '永夜星爆', icon: 'ult_apostle', cd: 90,
+      desc: '引爆扩张暗星,重创周身并使群敌陷入迟缓' },
     apply: (g) => {
       g.player.damageMul += 0.30;
       g.player.speedMul += 0.25;
@@ -744,6 +757,69 @@ export const BLOODLINES = [
       g.player.maxHp -= 20;
     },
   },
+];
+
+// ---------- 命运抉择（局内随机事件 · P0 新增）----------
+// 每 2~3 分钟三选一，永久改写本局规则。v1 全部为小幅乘区改动（只动 player 现有字段 / soulGainMul，
+// 遵守「不新增平行乘区」决策）；负面事件给回报补偿（对齐 TL「惩罚变交易」设计语言）。
+// 数值均 [校准] 待真机验证。apply(g) 在 game.applyFateEvent 调用，选完立即恢复 sim。
+export const FATE_EVENTS = [
+  {
+    id: 'event_bloodpact', name: '血之契约', icon: 'event_bloodpact',
+    desc: '所有伤害 +10%,生命上限 -10（以血为价）',
+    apply: (g) => { g.player.damageMul += 0.10; g.player.maxHp = Math.max(20, g.player.maxHp - 10); }, // [校准]
+  },
+  {
+    id: 'event_soultrade', name: '灵魂交易', icon: 'event_soultrade',
+    desc: '灵魂获取 +20%,受伤 +10%（与永夜做交易）',
+    apply: (g) => { g.soulGainMul *= 1.20; g.player.damageTakenMul *= 1.10; }, // [校准]
+  },
+  {
+    id: 'event_forbidden', name: '禁忌之力', icon: 'event_forbidden',
+    desc: '所有伤害 +15%,生命上限 -15（禁书的第一页）',
+    apply: (g) => { g.player.damageMul += 0.15; g.player.maxHp = Math.max(20, g.player.maxHp - 15); }, // [校准]
+  },
+  {
+    id: 'event_nightgift', name: '永夜馈赠', icon: 'event_nightgift',
+    desc: '攻击范围与持续时间 +15%',
+    apply: (g) => { g.player.areaMul *= 1.15; }, // [校准]
+  },
+  {
+    id: 'event_slaughter', name: '屠戮盛宴', icon: 'event_slaughter',
+    desc: '经验获取 +15%（血食即宴席）',
+    apply: (g) => { g.player.expMul *= 1.15; }, // [校准]
+  },
+  {
+    id: 'event_swiftblade', name: '疾风刃语', icon: 'event_swiftblade',
+    desc: '所有武器冷却 -8%',
+    apply: (g) => { g.player.cooldownMul *= 0.92; }, // [校准]
+  },
+  {
+    id: 'event_ironwill', name: '钢铁意志', icon: 'event_ironwill',
+    desc: '防御 +3,闪避率 +3%',
+    apply: (g) => { g.player.armor += 3; g.player.dodgeChance = Math.min(DODGE_CAP, g.player.dodgeChance + 0.03); }, // [校准]
+  },
+  {
+    id: 'event_harvest', name: '丰收仪式', icon: 'event_harvest',
+    desc: '拾取范围 +25%,经验获取 +8%',
+    apply: (g) => { g.player.magnetMul += 0.25; g.player.expMul *= 1.08; }, // [校准]
+  },
+];
+
+// ---------- 局内里程碑徽章（结算 Build 复盘 · P0 新增）----------
+// check(g) 在 game.step 内每帧按阈值判定；用 Set 防重复触发（仿 bossSpawned）。
+// icon 与美术统一为 id 字符串（badge_*），缺图时 UI 走 safeIconURL 占位不崩。
+export const RUN_MILESTONES = [
+  { id: 'badge_firstblood', name: '首开杀戒', desc: '单局击杀 100', icon: 'badge_firstblood', check: (g) => g.kills >= 100 },
+  { id: 'badge_survivor', name: '幸存者', desc: '存活 5 分钟', icon: 'badge_survivor', check: (g) => g.time >= 300 },
+  { id: 'badge_bosslayer', name: '弑君者', desc: '击杀任意 Boss', icon: 'badge_bosslayer', check: (g) => g.bossKills >= 1 },
+  { id: 'badge_evolved', name: '觉醒者', desc: '首次完成武器进化', icon: 'badge_evolved',
+    check: (g) => g.player.weapons.some((w) => w.artifact) },
+  { id: 'badge_flawless', name: '完璧无瑕', desc: '开场 3 分钟无伤', icon: 'badge_flawless',
+    check: (g) => g.time >= 180 && !g.tookDamage },
+  { id: 'badge_slayer1000', name: '千人斩', desc: '单局击杀 1000', icon: 'badge_slayer1000', check: (g) => g.kills >= 1000 },
+  { id: 'badge_nightfall', name: '永夜行者', desc: '存活至永夜降临（9 分钟）', icon: 'badge_nightfall', check: (g) => g.time >= 540 },
+  { id: 'badge_ultimate', name: '奥义大师', desc: '单局释放奥义 10 次', icon: 'badge_ultimate', check: (g) => g.ultCount >= 10 },
 ];
 
 // ---------- 灵魂货币持久化 ----------

@@ -44,6 +44,9 @@ export class UpgradeSystem {
     this.game = game;
     this.screen = document.getElementById('levelup-screen');
     this.cardsEl = document.getElementById('upgrade-cards');
+    // 命运抉择复用 #levelup-screen（P0）：标题/副标题按 mode 动态改写，操作条仅升级模式显示
+    this.titleEl = this.screen.querySelector('.levelup-title');
+    this.subEl = this.screen.querySelector('.levelup-sub');
     this.banned = new Set(); // 本局被放逐的选项 id，Banish 会写入
     this.currentOptions = [];
     this.buildActionBar();
@@ -60,6 +63,7 @@ export class UpgradeSystem {
       <p id="slot-count" class="ua-slots"></p>
     `;
     this.screen.insertBefore(bar, this.cardsEl);
+    this.actionsBar = bar; // 命运抉择模式下整条隐藏（Reroll/Banish 是升级专属）
     this.rerollBtn = bar.querySelector('#btn-reroll');
     this.banishBtn = bar.querySelector('#btn-banish');
     this.rerollCountEl = bar.querySelector('#reroll-count');
@@ -225,11 +229,42 @@ export class UpgradeSystem {
     return info;
   }
 
+  // 升级三选一入口（原 open()）：设置升级模式标题/操作条，渲染后交给通用渲染器
   open(options) {
+    this.mode = 'upgrade';
+    if (this.actionsBar) this.actionsBar.classList.remove('hidden');
+    if (this.titleEl) this.titleEl.textContent = '强化选择';
+    if (this.subEl) this.subEl.textContent = '夜幕低垂,选择你的力量';
+    this.currentOptions = options;
+    this.selectedIdx = -1;
+    this.updateActionBar();
+    const items = options.map((option) => this.describe(option));
+    this.renderChoiceCards(items, (idx) => {
+      this.apply(options[idx]);
+      this.screen.classList.add('hidden');
+      this.game.resumeFromUpgrade();
+    });
+  }
+
+  // 命运抉择入口（P0）：复用 #levelup-screen，隐藏升级专属操作条，改写标题，渲染事件卡
+  openFate(events) {
+    this.mode = 'fate';
+    if (this.actionsBar) this.actionsBar.classList.add('hidden');
+    if (this.titleEl) this.titleEl.textContent = '命运抉择';
+    if (this.subEl) this.subEl.textContent = '命运低语,改写今夜的规则';
+    const items = events.map((ev) => ({ tag: '命运', tagClass: 'new', title: ev.name, desc: ev.desc, icon: ev.icon }));
+    this.renderChoiceCards(items, (idx) => {
+      this.screen.classList.add('hidden');
+      this.game.applyFateEvent(events[idx]);
+    });
+  }
+
+  // 通用三选一卡片渲染器（升级/命运抉择共用，P0 抽取自原 open()）：
+  // items: [{tag, tagClass?, title, desc, icon, evoReady?, recipeHint?}]；onPick(idx) 在点击「选择」时回调。
+  renderChoiceCards(items, onPick) {
     this.cardsEl.innerHTML = '';
     const unlockedSet = new Set(loadCollection().unlocked);
-    options.forEach((option, idx) => {
-      const info = this.describe(option);
+    items.forEach((info, idx) => {
       const card = document.createElement('div');
       card.className = 'upgrade-card';
       const top = document.createElement('div');
@@ -243,7 +278,7 @@ export class UpgradeSystem {
       const body = document.createElement('div');
       body.className = 'uc-body';
       const tag = document.createElement('div');
-      tag.className = `uc-kind ${info.tagClass}`;
+      tag.className = `uc-kind ${info.tagClass || ''}`;
       tag.textContent = info.tag;
       const h3 = document.createElement('h3');
       h3.textContent = info.title;
@@ -277,7 +312,7 @@ export class UpgradeSystem {
       pickBtn.className = 'uc-pick';
       pickBtn.textContent = '选择';
       card.appendChild(pickBtn);
-      // 卡片本体点击=标记为放逐目标；按钮点击=选择该项
+      // 卡片本体点击=标记为放逐目标（升级模式）；按钮点击=选择该项（两模式通用）
       card.addEventListener('click', () => {
         this.cardsEl.querySelectorAll('.upgrade-card').forEach((c) => c.classList.remove('selected'));
         card.classList.add('selected');
@@ -286,9 +321,7 @@ export class UpgradeSystem {
       });
       pickBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.apply(option);
-        this.screen.classList.add('hidden');
-        this.game.resumeFromUpgrade();
+        onPick(idx);
       }, { once: true });
       this.cardsEl.appendChild(card);
     });

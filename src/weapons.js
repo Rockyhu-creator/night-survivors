@@ -344,6 +344,8 @@ export class WeaponSystem {
   hitEnemy(e, baseDamage, knockX = 0, knockY = 0, color, critBonus = 0, critMulBonus = 0) {
     const { damage, isCrit } = this.game.player.rollCrit(baseDamage, critBonus, critMulBonus);
     this.game.enemies.damageEnemy(e, damage, knockX, knockY);
+    // 结算 Build 复盘伤害埋点（P0）：所有直伤（含 DOT/AOE）统一流经此函数，此处即全量口径
+    this.game.damageDealt = (this.game.damageDealt || 0) + damage;
     this.game.fx.spawnDamageNumber(e.x, e.y - e.radius, Math.round(damage), isCrit ? '#ffd24a' : color, isCrit);
     return { damage, isCrit };
   }
