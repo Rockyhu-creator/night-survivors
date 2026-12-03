@@ -5,6 +5,27 @@
 
 ---
 
+## v5.14（2026-12-03 · `ded9c93`）
+
+### 新增
+- **血裔主动技「奥义」系统**：6 血裔各有 1 个专属主动技，键盘 `Q` / 移动端右下角 `#ult-btn` 触发，固定 CD（60–90s）不乘 `cooldownMul`、伤害不读 `statScale`（避免永夜通胀），全部走 `WeaponSystem.hitEnemy` 吃暴击+飘字。新模块 `src/ultimates.js`（`fireUlt` 分发表 + 6 效果），数据挂 `BLOODLINES.ult`：
+  - 流浪者·血刃风暴（16 环形飞刃 + 爆发）/ 圣徒·圣钟震荡（半径 280 冲击环 + 回血）/ 狂战·血怒冲刺（向最近敌突进 150 + 落点爆发 + 4s 移速 ×1.35）/ 雷巫·雷霆审判（最近 5 敌连锁落雷）/ 嗜血者·血色鞭舞（4 向横扫共享命中集 + 按命中吸血）/ 永夜使徒·永夜星爆（扩张暗星波 + 群体减速 40%）。
+  - `Player` 新增 haste 移速通道（`entities.js`，默认行为逐字节不变）。
+- **局内「命运抉择」随机事件**：每 2–3 分钟弹三选一改写局内规则，复用升级三选一 UI。8 个事件（`FATE_EVENTS`）：血契 / 灵魂交易 / 禁忌试炼 / 永夜恩赐 / 杀戮狂欢 / 迅刃 / 铁意志 / 收割。v1 设计为**永久性小幅乘区改动**（只动 player 现有乘区 / `soulGainMul`，负面事件带回报补偿），无限时回滚系统。
+- **结算 Build 复盘 + 局内里程碑**：结算页（胜利/失败两页）新增武器/进化树图标行、DPS 峰值与总伤害、击杀构成 Top6、本局获得的里程碑徽章；局内 8 个里程碑（100 杀 / 存活 5min / 击杀 Boss / 首次进化 / 无伤 3min / 1000 杀 / 存活 9min / 释放奥义 10 次）达成时 toast 提示。
+- **22 张专属美术素材**（用户要求"美术优先、不复用"）：6 奥义 `ult_*` + 8 事件 `event_*` + 8 徽章 `badge_*`，全部 80×80 RGBA、暗哥特像素风、独立生成。新增后处理脚本 `gen_feature_icons.py`（22 ID，复用既有键控/描边/居中管线），`gen_assets.py` AI_OWNED 登记 + `.gitignore` 加 `.ai_ult_raw`。
+
+### 修复
+- **狂战奥义 100% 失效（独立 QA 真机抓出）**：`src/ultimates.js` 血怒冲刺用 `ws.nearestTo()`，但 `nearestTo` 定义在 `EnemyManager`（`game.enemies`），`WeaponSystem` 无此方法 → 按 Q 抛 `TypeError: ws.nearestTo is not a function`、未捕获异常污染 console、CD 与计数全丢。改为 `game.enemies.nearestTo()`；排查同文件其余 `ws.*` 调用（`pickTarget`/`spawnBurst`/`strikeLightning`/`applyWhip`/`fireShockwave` 均属 WeaponSystem、FX 走 `game.fx`）无同类漏网。
+- **死亡/退出后三选一弹窗悬浮**：`ui.showTitle`/`startGame`/`showGameOver`/`showVictory` 四处都不隐藏 `#levelup-screen` → 复用该单例做命运抉择时会出现死亡后弹窗残留。新增 `hideLevelupScreen()` 在四个状态切换点兜底隐藏。
+
+### 优化
+- `src/upgrade.js` 把升级三选一的卡片构建抽成通用 `renderChoiceCards(items,onPick)`，升级与命运抉择共用渲染器（升级 reroll/banish 行为不变）；`src/assets.js` 注册 22 张图标到 `files` + `LAZY_KEYS`（奥义 HUD/抉择弹窗/结算页才用，非开局必需，走懒加载避免拖慢首屏）。
+
+> 全部奥义 CD/伤害、命运抉择乘区数值标 `[校准]`，待真机手感微调。独立 QA Playwright 真机 23/23 断言 PASS（首轮 22/23 抓出上述 Bug，修复后复跑全绿）。
+
+---
+
 ## v5.13（2026-11-13 · `a6ff3b7`）
 
 ### 新增

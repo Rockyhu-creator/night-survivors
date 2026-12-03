@@ -1,6 +1,6 @@
 # 夜裔幸存者 · 项目 Handoff 文档
 
-> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-11-13（v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
+> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-12-03（v5.14：可玩性三件套——血裔主动技「奥义」6技(Q键/移动按钮,固定CD不乘cooldownMul、不读statScale、走hitEnemy)+局内命运抉择8事件(每2~3min三选一,复用升级卡片UI,v1永久乘区无回滚)+结算Build复盘与8里程碑(DPS埋点+胜负两页同渲染)+22张专属图标(ult_/event_/badge_,gen_feature_icons.py管线);独立QA真机23/23PASS,修狂战nearestTo错对象Bug; v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
 
 ---
 
@@ -727,6 +727,44 @@ const name = document.createElement('h3');
 
 ---
 
+## 0ao. v5.14（`ded9c93` · 可玩性三件套：血裔奥义 + 命运抉择 + 结算复盘）
+
+**触发**：用户「目前游戏还有什么优化空间以增加可玩性」→ 主理人核对现状后指出 08-04 难度扩充方案已全部落地（威胁等级 TL 反制 + 9 新怪 + 4 精英 + 5 Boss），当前缺的是**深度与每局差异**而非数量 → 给 5 个方向让用户拍板 → 用户选 3 个 P0「全做了」，并强调「美术比较重要，按现有管线单独生成专属素材、不复用」。
+
+**协作方式**：团队工作流——3 调研并行（gameplay-scout / ui-scout / art-scout）→ 主理人综合成精确实现规格 → 单 worker（gameplay-scout，已加载全部相关文件上下文）**串行**实现三功能（共享 game.js/ui.js 不能分多人）→ 美术 worker 并行生成素材 → 主理人统一集成 assets.js → 独立 QA（qa-verifier，非开发者）Playwright 真机验收。
+
+### A. 血裔主动技「奥义」（`src/ultimates.js` 新建 + `src/data.js` BLOODLINES.ult + `src/game.js`）
+- 6 血裔各 1 主动技，键盘 `Q`（`game.onKey` 加 KeyQ 分支）或移动端 `#ult-btn`（`mobile-controls.js` buildDom 仿 pauseBtn 动态创建，仅 `.touch-device` 显示）触发；`game.triggerUlt()` 三重校验（state==='playing' / 当前血裔有 ult / `this.time >= ultReadyAt`），`ultReadyAt = time + cd`，`startRun()` 重置为 0。
+- **平衡口径（关键）**：固定 CD 不乘 `player.cooldownMul`（防冷却流刷奥义）、伤害不读 `statScale`（避免永夜通胀，与 15 把武器"固定 levels × damageMul"同口径）、全部走 `WeaponSystem.hitEnemy`（自动吃暴击/飘字/damageDealt 埋点）、实体进既有桶（enforceCaps 上限）。单次总伤 ≈ 常规 10–20s 输出、CD 60–90s、等效 DPS 占比 <20%。
+- 6 效果：wanderer 血刃风暴（16 环形飞刃 + spawnBurst）/ saint 圣钟震荡（半径 280 冲击环 + 回血 15）/ berserker 血怒冲刺（game.enemies.nearestTo 最近敌突进 150 + 落点爆发 + `Player.haste` 4s×1.35）/ thunder 雷霆审判（最近 5 敌 strikeLightning 链 4）/ bloodthirsty 血色鞭舞（4 向 applyWhip 共享 hitSet + 按命中数吸血 2/个）/ apostle 永夜星爆（fireShockwave visual:'maul' + 半径 320 群体 applyDebuff slow 40% 3s）。
+- `src/entities.js` Player 新增 hasteTimer/hasteMul（reset 零值、update 递减复位、speed getter 乘 haste，默认逐字节不变）。
+
+### B. 局内「命运抉择」（`src/data.js` FATE_EVENTS + `src/game.js` + `src/upgrade.js`）
+- 8 事件：`event_bloodpact`(血契) / `event_soultrade`(灵魂交易) / `event_forbidden`(禁忌试炼) / `event_nightgift`(永夜恩赐) / `event_slaughter`(杀戮狂欢) / `event_swiftblade`(迅刃) / `event_ironwill`(铁意志) / `event_harvest`(收割)。apply 只动 player 现有乘区（damageMul/cooldownMul/areaMul/speedMul/expMul）或 `game.soulGainMul`，负面带回报补偿（对齐 TL「惩罚变交易」），铁意志用 DODGE_CAP 封顶（对齐技能树 utl_dodge）。
+- **v1 设计锁定**：全永久小幅乘区改动、不做限时效果、不引入回滚系统（项目无 buff 过期机制，避免平行乘区——对齐 08-04 §1.2 候选 B）。加强数值标 `[校准]`。
+- `game.fateTimer` 首发 150s、之后 120–180s 随机重掷；`step()` 内 `_updateRunSystems` 递减到点设 `state='choice'` + 抽 3 事件 + `openFate()`；`frame()` 暂停分支加 `'choice'`（非 playing 停 sim）；选完 `applyFateEvent` 重掷。
+- `upgrade.js` 抽出通用 `renderChoiceCards(items,onPick)`（升级与命运抉择共用）；`openFate()` mode='fate' 隐藏 `#upgrade-actions`（Reroll/Banish 是升级专属）、标题改「命运抉择」；选完调 `game.resumeFromUpgrade()` 恢复 playing。
+- **修旧 bug**：`ui.showTitle`/`startGame`/`showGameOver`/`showVictory` 四处原不隐藏 `#levelup-screen`（单例）→ 复用后死亡/退出会弹窗悬浮，新增 `hideLevelupScreen()` 兜底。
+
+### C. 结算复盘 + 局内里程碑（`src/ui.js` + `src/weapons.js` + `src/data.js` RUN_MILESTONES）
+- **DPS 埋点**：`WeaponSystem.hitEnemy`（weapons.js:344-349）内部累加 `game.damageDealt += damage`（全直伤统一口径）；`startRun()` 重置 damageDealt/dpsPeak；`step()` 每 1s 滑窗采样 dpsPeak（1s 窗口口径）。分武器伤害本轮跳过（12+ 调用点，风险大于收益）。
+- **8 里程碑**（数据驱动 `check(g)`）：`badge_firstblood`(100杀) / `badge_survivor`(存活5min) / `badge_bosslayer`(击杀Boss) / `badge_evolved`(首次进化) / `badge_flawless`(无伤3min) / `badge_slayer1000`(1000杀) / `badge_nightfall`(存活9min) / `badge_ultimate`(释放奥义10次)。step 内按 time/kills/level/bossKills/ultCount 阈值触发（Set 防重复，仿 bossSpawned），`ui.showToast` 提示，本局获得存 `game.runMilestones`。
+- **结算复盘**：`ui._appendBuildReview(container)` 展示武器/进化树图标行（复用 `refreshLoadout` 的 iconURL/passiveBadge）+ DPS 峰值/总伤害 + 击杀构成 Top6（`game.killsByType` + `ENEMY_TYPES[id].name`）+ 里程碑徽章（缺图走 `safeIconURL` 占位不破版）；`showGameOver` 与 `showVictory` 两处都调（抽公共方法避免双份漂移）。
+
+### D. 美术（22 张专属素材，用户强调"美术优先、不复用"）
+- 新脚本 `gen_feature_icons.py`（22 ID）：复用 `gen_passive_pixels.py` 的 key_bg/remove_watermark/add_outline/recenter_com/auto_brighten + `gen_portrait_pixels.py` 的 flood_key_bg；GRID40(LANCZOS)→NEAREST 2x→FINAL80；saint 走泛洪、其余众数键控；切片走 `gen_pet_frames.py` slice_cell 思路（4×2 sheet，margin_h=12/margin_v=51）。
+- `gen_assets.py` AI_OWNED 登记 6 奥义(71-72) + 8 event(74-75) + 8 badge(77-78)；`.gitignore` 加 `.ai_ult_raw`（源图不入库）。
+- contact-sheet 合并：4 常规奥义一张 2×2、8 event 一张 4×2、8 badge 一张 4×2；saint（白袍）与 apostle（太黑）单独出图对症用泛洪/v3 高调发光。
+- **质量裁决（主理人逐张看图）**：saint 33.5% / event_soultrade 44.8% / event_forbidden 38.1% / event_harvest 43.5% 覆盖率偏低，逐张看图确认是镂空造型负空间大、非键控事故（高于已上线 cloud_menu 32.4%），全部裁决 A 接受、0 次浪费积分重出。已上线 22 张全部 80×80 RGBA。
+
+### E. 验证与质量门
+- 独立 QA（qa-verifier，非开发者）Playwright 真机 + `?debug` 钩子读 `window.__game`：首轮 22/23 PASS，抓真实 Bug——**狂战奥义 100% 失效**：ultimates.js 用 `ws.nearestTo`（EnemyManager 方法，WeaponSystem 无此）→ TypeError 未捕获、CD/计数全丢。主理人修复（`game.enemies.nearestTo`）+ 排查同文件其余 `ws.*` 无漏网，复跑 **23/23 PASS、质量门 PASS**。
+- 其余真机 PASS：6 血裔奥义全触发（Q 键 + 移动按钮）、CD 生效、命运抉择弹窗（打开/选卡/恢复/死亡不悬浮）、结算胜负两页复盘、DPS 埋点（damageDealt 0→31.5）、里程碑真机触发（kills=100/ultCount=10 → firstblood+ultimate）、缺图占位不破版、22 张图标进构建产物。
+- `npm run validate:skilltree` 39 节点通过；`npx vite build --outDir .ns-build-2x` 通过（20 模块，JS 252KB）。
+- **数值平衡未做判定**：奥义 CD/伤害、命运抉择乘区全标 `[校准]`，QA 仅验功能正确性无崩溃，交用户真机手感微调。
+
+---
+
 ## 1. 项目概览
 
 **项目名称**：夜裔幸存者（Night Survivors）
@@ -1056,7 +1094,8 @@ npm run test:skilltree
 > ⚠️ **必须带 `^` 锚定**：本节正文（以及 §0p）为讲清这条规则，会在散文里多次提到 `(本次文档提交)` 这个字符串，不加锚定的 `grep -c '(本次文档提交)'` 会把这些说明文字一并计入，**数值随文档措辞增删而漂移、恒 > 1**，永远不等于 1。占位符的真实语义是**代码块里一行提交记录的行首前缀**，只有行首锚定才对应这个语义。
 
 ```
-(本次文档提交) docs: v5.13 CHANGELOG + HANDOFF 同步(§0an 云存档系统+防刷四层+腾讯云HTTPS部署沉淀+神器特效区分巡检8件,指向 a6ff3b7) + §11 回填 920c03a(v5.12 文档提交) | 自身哈希待下一版回填
+(本次文档提交) docs: v5.14 CHANGELOG + HANDOFF 同步(§0ao 可玩性三件套:血裔奥义+命运抉择+结算复盘+22张图标,指向 ded9c93) + §11 回填 18351c1(v5.13 文档提交) | 自身哈希待下一版回填
+18351c1 docs: v5.13 CHANGELOG + HANDOFF 同步(§0an 云存档系统+防刷四层+腾讯云HTTPS部署沉淀+神器特效区分巡检8件,指向 a6ff3b7) + §11 回填 920c03a(v5.12 文档提交)
 920c03a docs: v5.12 CHANGELOG + HANDOFF 同步(§0am 宠物放大一倍+尿渍放大三倍) + §11 回填 60c5c24(v5.11 文档提交)
 60c5c24 docs: v5.11 CHANGELOG + HANDOFF 同步(§0al 宠物攻击根因:敌人无alive字段,pet.js误用!e.alive过滤致永不触发) + §11 回填 ef0f38a(v5.10 文档提交)
 ef0f38a docs: v5.10 CHANGELOG + HANDOFF 同步(§0ak 宠物选择修正:去掉一次性迁移标志,根治卡肥强只见冲撞) + §11 回填 bbea267(v5.9 文档提交)
