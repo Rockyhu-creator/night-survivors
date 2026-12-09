@@ -1,6 +1,6 @@
 # 夜裔幸存者 · 项目 Handoff 文档
 
-> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-12-03（v5.14：可玩性三件套——血裔主动技「奥义」6技(Q键/移动按钮,固定CD不乘cooldownMul、不读statScale、走hitEnemy)+局内命运抉择8事件(每2~3min三选一,复用升级卡片UI,v1永久乘区无回滚)+结算Build复盘与8里程碑(DPS埋点+胜负两页同渲染)+22张专属图标(ult_/event_/badge_,gen_feature_icons.py管线);独立QA真机23/23PASS,修狂战nearestTo错对象Bug; v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
+> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-12-09（v5.14.1：三处真机BUG修复——合成引导徽章nowrap溢出被clip-path裁末字改限宽折行、双配方武器进化路线被RECIPES数组顺序锁死改开箱弹「进化抉择」由玩家选、同帧开箱进化+升级竞争吞选择给processLevelUps加state守卫；独立QA 24/24PASS；神器配方仍18条不扩产; v5.14：可玩性三件套——血裔主动技「奥义」6技(Q键/移动按钮,固定CD不乘cooldownMul、不读statScale、走hitEnemy)+局内命运抉择8事件(每2~3min三选一,复用升级卡片UI,v1永久乘区无回滚)+结算Build复盘与8里程碑(DPS埋点+胜负两页同渲染)+22张专属图标(ult_/event_/badge_,gen_feature_icons.py管线);独立QA真机23/23PASS,修狂战nearestTo错对象Bug; v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
 
 ---
 
@@ -765,6 +765,34 @@ const name = document.createElement('h3');
 
 ---
 
+## 0ap. v5.14.1（`5e5b78a` · 合成引导截断 + 双配方进化抉择 + 同帧竞争修复）
+
+**触发**：用户实测反馈「技能卡片下的神器合成引导公式文字末尾显示不全」+「还有哪些技能两两结合无法合成神器，需要合成吗」。两个问题分属工程（UI bug）与策划（合成设计咨询），并行处理：ui-fixer 修 UI + 独立 QA 验证；synergy-analyst 出覆盖分析。策划结论：**16/16 武器、13/13 被动均有配方无孤儿**，190/208 无配方是 build 取舍的设计特性（与原作一致），**推荐不扩产 18 条**；但发现双配方武器路线被数组顺序锁死的真缺陷，用户拍板「都做」→ 修。
+
+### A. 合成引导文字截断（UI-FIX-01，`src/style.css` + `src/upgrade.js`）
+- **实测根因（与我最初假设不同）**：被裁的不是蓝色 `.uc-recipe` 配方行（它有 `white-space:normal` 不截断），而是 `.uc-evo-ready`「⚡ 进化就绪 · 拾箱即合成 ✨<神器名>」徽章原 `nowrap`，位于 `.uc-body(flex:1 1 auto; min-width:0)` 内、紧邻固定 64px 图标，长神器名（亡魂收割者）无法换行、整块溢出，被 `.upgrade-card` 的 `clip-path` 右缘裁掉末字（量化 badgeRight=492 > cardRight=454，触屏因已有 normal 正常）。
+- 修复：`.uc-evo-ready` nowrap→normal + `max-width:100%` + `overflow-wrap:anywhere`；`.uc-recipe` 加 `max-width:100%`/`flex:0 0 auto`（防触屏 `#upgrade-cards{max-height:70vh}` 受限容器压缩）/ `overflow-wrap:anywhere`；新增 `.uc-recipe-more{white-space:nowrap}`；`upgrade.js` 把「等 N 种 ›」拆独立 span 防折行拆散。
+- 验证：6 视口（桌面3+触屏3）+ 55 组组合网格，scrollW/H<=clientW/H、末字均在 cardRight 内，0 失败。
+
+### B. 双配方武器进化路线锁死（UI-FIX-02，`src/evolution.js` + `src/game.js` + `src/upgrade.js`）
+- **真缺陷**：`findEvolvableRecipe` 原按 `RECIPES` 数组顺序返回首条 `武器满级+持有被动+未拥有神器` 的配方，`performEvolution` 移除原武器。`data.js`:1144 blade+boots→storm 早于 1148 blade+tome→crimson(hidden)、1147 lightning+tome→stormcall 早于 1149 lightning+boots→tempest(hidden)——同时持 boots+tome 时开箱**必出前者**、武器被移除，后一条路线本局永久走不了。是"名义可选、实际被顺序替玩家选了"。
+- 修复：`evolution.js` 新增 `findEvolvableRecipes` 返回全部（原 `findEvolvableRecipe` 保留为 `[0]` 兼容包装，hasEvolvable 等不变）；`game.js onChestOpened`（605-661）改用新函数 + 按 `recipe.weapon` 分组（Map 保持顺序）：0 条→原 Boss/普通宝箱经验；每组 1 条→直接 performEvolution；同组 ≥2 条→`state='choice'`（复用 frame 已有暂停分支，不新增 state）+ `upgrade.openEvolutionChoice(group.recipes, cb)`，cb 内 applyEvolution + `resumeFromUpgrade()` + 递归下一组（罕见双武器多路线）；`upgrade.js` 新增 `openEvolutionChoice` 复用 `renderChoiceCards`（tag「进化路线」、标题「进化抉择」、副标题「同一武器有多条进化路,择其一」、items 用 ARTIFACTS[r.artifact] 的 name/icon + 配方说明）。
+
+### C. 同帧「开箱进化 + 升级」吞选择（UI-FIX-03，`src/game.js`）
+- **独立 QA 真机抓出（Major，首轮质量门 CONCERNS 未放行）**：`step()` 内 `pickups.update`(434) 触发 onChestOpened 设 `state='choice'` + 弹进化抉择，同一次 step 继续到无 state 守卫的 `processLevelUps()`(443) → expQueue>0 时 `upgrade.open()` 把升级卡渲染进同一个 `#levelup-screen`，覆盖进化卡、丢失 onChoose 回调，玩家进化选择被静默吞（不崩溃、下箱子重弹，但该场景下自主选择失效）。
+- 修复：`game.js:465` 弹升级卡条件 `if (this.expQueue > 0)` → `if (this.state === 'playing' && this.expQueue > 0)`。while 数值结算（level/exp/expQueue 累计）与升级回血**保留**；非 playing 态（进化抉择/命运抉择/已 upgrading）不 rollOptions、不改 state、不播 audio.levelup，expQueue 留待 `resumeFromUpgrade()` 后下一帧 step 消费。单点守卫通用覆盖三种态，比给每个 choice 来源加 pending 标记更稳。
+
+### D. 神器合成覆盖分析（DES-SYN-01，纯咨询未改代码）
+- 16 武器 ×13 被动=208 理论组合，18 条配方覆盖（8.65%），但按武器口径 16/16、被动口径 13/13 全覆盖无孤儿；单局最多 6 武器+6 被动=36 在场配对。合成在**开宝箱**时判定（`game.js onChestOpened`），条件=武器满级+持有被动（**被动无需满级**）+未拥有神器；被动不消耗。
+- 结论：**不扩产**，`RECIPES` 18 条不动（避免消灭 build 取舍与 discovery；对标原作"不是所有组合都能进化"是品类特性）。扩产成本：每件=1 张 art_*.png+觉醒特效+数值校准+图鉴/UI/QA。策划给的备选补配方（blade+critrate / lightning+critdmg）未采用。
+
+### E. 验证与质量门
+- 独立 QA（qa-evolution-check，非开发者）Playwright 真机两轮：首轮 17 项抓出 UI-FIX-02 引入的同帧竞争 BUG（CONCERNS，**未无痕放行**）；ui-fixer 加 state 守卫后复跑 **24/24 PASS、0 pageerror、质量门 PASS**。覆盖：A 文字完整（桌面/触屏量测）、B 三种开箱分支（双路弹选择/单路直合/无配方经验）、C1 choice 态死亡不卡死、C2 双武器多路线递归两组不吞且共用被动不消耗、C4 命运抉择冲突延迟补弹、BUG-01 真 rAF 帧闭环（进化抉择存活→选卡→下一帧补弹升级 expQueue 77→76）、正常升级与连续升级 expQueue=2 逐次消费。
+- `npx vite build --outDir .ns-build-2x` 通过（20 模块）。改动仅 4 文件：`src/evolution.js` / `src/game.js` / `src/style.css` / `src/upgrade.js`。
+- **遗留风险**：桌面窗口 <1012px 时 3×320px 升级卡片横向溢出（`#upgrade-cards` 无 flex-wrap），既有问题不在本版范围；环境仅 Chromium，iOS Safari emoji 字形差异未覆盖（已用 overflow-wrap:anywhere + 后缀 nowrap 防御）。
+
+---
+
 ## 1. 项目概览
 
 **项目名称**：夜裔幸存者（Night Survivors）
@@ -1094,7 +1122,8 @@ npm run test:skilltree
 > ⚠️ **必须带 `^` 锚定**：本节正文（以及 §0p）为讲清这条规则，会在散文里多次提到 `(本次文档提交)` 这个字符串，不加锚定的 `grep -c '(本次文档提交)'` 会把这些说明文字一并计入，**数值随文档措辞增删而漂移、恒 > 1**，永远不等于 1。占位符的真实语义是**代码块里一行提交记录的行首前缀**，只有行首锚定才对应这个语义。
 
 ```
-(本次文档提交) docs: v5.14 CHANGELOG + HANDOFF 同步(§0ao 可玩性三件套:血裔奥义+命运抉择+结算复盘+22张图标,指向 ded9c93) + §11 回填 18351c1(v5.13 文档提交) | 自身哈希待下一版回填
+(本次文档提交) docs: v5.14.1 CHANGELOG + HANDOFF 同步(§0ap 合成引导截断+双配方进化抉择+同帧竞争修复,指向 5e5b78a) + §11 回填 66b0494(v5.14 文档提交) | 自身哈希待下一版回填
+66b0494 docs: v5.14 CHANGELOG + HANDOFF 同步(§0ao 可玩性三件套:血裔奥义+命运抉择+结算复盘+22张图标,指向 ded9c93) + §11 回填 18351c1(v5.13 文档提交)
 18351c1 docs: v5.13 CHANGELOG + HANDOFF 同步(§0an 云存档系统+防刷四层+腾讯云HTTPS部署沉淀+神器特效区分巡检8件,指向 a6ff3b7) + §11 回填 920c03a(v5.12 文档提交)
 920c03a docs: v5.12 CHANGELOG + HANDOFF 同步(§0am 宠物放大一倍+尿渍放大三倍) + §11 回填 60c5c24(v5.11 文档提交)
 60c5c24 docs: v5.11 CHANGELOG + HANDOFF 同步(§0al 宠物攻击根因:敌人无alive字段,pet.js误用!e.alive过滤致永不触发) + §11 回填 ef0f38a(v5.10 文档提交)

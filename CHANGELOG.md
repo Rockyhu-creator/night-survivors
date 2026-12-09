@@ -5,6 +5,19 @@
 
 ---
 
+## v5.14.1（2026-12-09 · `5e5b78a`）
+
+### 修复
+- **技能卡片合成引导文字末尾显示不全**：用户实测反馈。真机量测定位根因并非蓝色配方行（`.uc-recipe` 已有 `white-space:normal` 不截断），而是「⚡ 进化就绪 · 拾箱即合成 ✨<神器名>」徽章原为 `nowrap`，位于 `.uc-body(flex:1 1 auto; min-width:0)` 内紧邻固定 64px 图标，长神器名（如"亡魂收割者"）无法换行、整块溢出，被 `.upgrade-card` 的 `clip-path` 右缘裁掉末字（量化：徽章右缘 492px > 卡片右缘 454px）。修复：`style.css` 徽章改限宽 + 折行 + `overflow-wrap:anywhere`；配方行加 `flex:0 0 auto` 防受限高度容器压缩、「等 N 种 ›」拆独立 `span.uc-recipe-more` 且 `nowrap` 避免被折行拆散（`upgrade.js`）。6 视口 + 55 组组合网格量测 0 失败，桌面/触屏末字均在卡内。
+- **双配方武器进化路线被数组顺序锁死**：`findEvolvableRecipe` 原按 `RECIPES` 数组顺序返回首条匹配且 `performEvolution` 会移除原武器——血刃(blade) 同时持有疾行之靴+秘法魔典时开箱必出千刃风暴（数组 1144 在前），猩红之拥路线本局永久走不了；雷霆审判同理。修复：`evolution.js` 新增 `findEvolvableRecipes` 返回全部可进化配方（原函数保留为取首项的兼容包装）；`game.js onChestOpened` 改为按武器分组，单路照常直接合成，同武器多路线时弹「进化抉择」由玩家选；`upgrade.js` 新增 `openEvolutionChoice` 复用通用 `renderChoiceCards`。
+- **同帧「开箱进化 + 升级」吞掉玩家进化选择**（独立 QA 真机抓出，Major）：上述双配方修复引入的 `state='choice'` 与既有升级流程竞争——`step()` 内 `pickups.update` 触发进化抉择后，同一次 step 继续到无 state 守卫的 `processLevelUps()`，升级三选一被渲染到同一个 `#levelup-screen`，覆盖进化卡且丢失其回调。修复：`game.js` 弹升级卡条件加 `state === 'playing'` 守卫（数值结算与升级回血保留），非 playing 态的 `expQueue` 留待恢复后下一帧消费——单点同时覆盖进化抉择/命运抉择/已有升级弹窗三种态，升级不丢。
+
+### 说明
+- 本版为**纯修复补丁**，18 条神器配方数量不变。策划分析确认：16/16 武器、13/13 被动均有配方、无孤儿；190/208 无配方组合是 build 取舍的设计特性（与原作一致），不扩产。
+- 独立 QA 真机验收：首轮 17 项抓出上述同帧 BUG（CONCERNS 不放行）→ 修复后复跑 **24/24 PASS、0 pageerror、质量门 PASS**，含真 rAF 帧闭环、choice 态死亡、双武器多路线递归、命运抉择冲突、连续升级逐次消费等边界。`npx vite build --outDir .ns-build-2x` 通过（20 模块）。
+
+---
+
 ## v5.14（2026-12-03 · `ded9c93`）
 
 ### 新增
