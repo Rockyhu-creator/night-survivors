@@ -259,7 +259,29 @@ export class UpgradeSystem {
     });
   }
 
-  // 通用三选一卡片渲染器（升级/命运抉择共用，P0 抽取自原 open()）：
+  // 同武器多配方进化抉择：复用通用三选一渲染器（不新造 state，game.js 已置 'choice' 停 sim）。
+  // 让用户在 storm/crimson、stormcall/tempest 等同武器路线间自主选择，而非被 RECIPES 顺序锁死。
+  openEvolutionChoice(recipes, onChoose) {
+    this.mode = 'evolution';
+    if (this.actionsBar) this.actionsBar.classList.add('hidden'); // Reroll/Banish 是升级专属
+    if (this.titleEl) this.titleEl.textContent = '进化抉择';
+    if (this.subEl) this.subEl.textContent = '同一武器有多条进化路,择其一';
+    const items = recipes.map((r) => {
+      const def = ARTIFACTS[r.artifact];
+      return {
+        tag: '进化路线',
+        title: def.name,
+        desc: `满级🗡️${WEAPONS[r.weapon].name} + ${PASSIVES[r.passive].name}`,
+        icon: def.icon,
+      };
+    });
+    this.renderChoiceCards(items, (idx) => {
+      this.screen.classList.add('hidden');
+      onChoose(idx);
+    });
+  }
+
+  // 通用三选一卡片渲染器（升级/命运抉择/进化抉择共用，P0 抽取自原 open()）：
   // items: [{tag, tagClass?, title, desc, icon, evoReady?, recipeHint?}]；onPick(idx) 在点击「选择」时回调。
   renderChoiceCards(items, onPick) {
     this.cardsEl.innerHTML = '';
@@ -303,9 +325,15 @@ export class UpgradeSystem {
         const wName = WEAPONS[recipe.weapon].name;
         const row = document.createElement('div');
         row.className = 'uc-recipe';
-        let text = `可合成 ✨${artName} = 满级🗡️${wName} + 本被动`;
-        if (info.recipeHint.length > 1) text += ` 等 ${info.recipeHint.length} 种 ›`;
-        row.textContent = text;
+        // 主公式单独文本节点；「等 N 种 ›」单独 span 且 CSS white-space:nowrap，
+        // 避免后缀被折行拆散（如「等 5」在行尾、「种 ›」落到下一行被误读为末尾不全）。
+        row.appendChild(document.createTextNode(`可合成 ✨${artName} = 满级🗡️${wName} + 本被动`));
+        if (info.recipeHint.length > 1) {
+          const more = document.createElement('span');
+          more.className = 'uc-recipe-more';
+          more.textContent = ` 等 ${info.recipeHint.length} 种 ›`;
+          row.appendChild(more);
+        }
         card.appendChild(row);
       }
       const pickBtn = document.createElement('button');

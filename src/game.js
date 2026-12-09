@@ -8,7 +8,7 @@ import { PetSystem } from './pet.js';
 import { UpgradeSystem } from './upgrade.js';
 import { fireUlt } from './ultimates.js';
 import { UIManager } from './ui.js';
-import { findEvolvableRecipe, performEvolution } from './evolution.js';
+import { findEvolvableRecipes, performEvolution } from './evolution.js';
 import { AudioManager } from './audio.js';
 
 const STEP = 1 / 60;
@@ -462,7 +462,10 @@ export class Game {
     }
     // 升级回满血（对齐官方吸血鬼幸存者机制）
     if (leveled) player.hp = player.maxHp;
-    if (this.expQueue > 0) {
+    // 只在 playing 态弹升级卡：非 playing（进化抉择/命运抉择/已 upgrading）时
+    // 不替换已有弹窗、不改 state，expQueue 保留到恢复 playing 后由下一帧 step() 消费。
+    // 这样同帧「开箱进化 + 升级」不会再被升级三选一覆盖吞掉玩家的进化选择。
+    if (this.state === 'playing' && this.expQueue > 0) {
       const options = this.upgrade.rollOptions();
       if (options.length > 0) {
         this.expQueue -= 1;
@@ -602,24 +605,62 @@ export class Game {
     }
   }
 
+  // 开箱进化：同一武器有多条可进化路线时弹「进化抉择」由玩家定，
+  // 不再由 RECIPES 数组顺序替玩家选（blade: storm/crimson；lightning: stormcall/tempest）。
+  // 不同武器各有 1 条路时仍按序逐件合成，不弹窗（避免一次开箱弹多次）。
   onChestOpened(chest = {}) {
-    const recipe = findEvolvableRecipe(this.player, this.weapons);
-    if (recipe) {
+    const recipes = findEvolvableRecipes(this.player, this.weapons);
+    if (recipes.length === 0) {
+      if (chest.boss) {
+        this.gainExp(40);
+        this.player.hp = this.player.maxHp;
+        this.ui.showToast('Boss 宝箱: +40 经验,生命回满');
+      } else {
+        this.gainExp(25);
+        this.ui.showToast('宝箱: +25 经验');
+      }
+      this.audio.chest();
+      return;
+    }
+
+    const applyEvolution = (recipe) => {
       const artifact = performEvolution(this.player, this.weapons, recipe);
       this.ui.showEvolutionBanner(artifact);
       this.ui.refreshLoadout();
       this.fx.spawnSparks(this.player.x, this.player.y, '#d4af37', 30);
       this.audio.evolve();
-    } else if (chest.boss) {
-      this.gainExp(40);
-      this.player.hp = this.player.maxHp;
-      this.ui.showToast('Boss 宝箱: +40 经验,生命回满');
-      this.audio.chest();
-    } else {
-      this.gainExp(25);
-      this.ui.showToast('宝箱: +25 经验');
-      this.audio.chest();
+    };
+
+    // 按武器分组，保持 RECIPES 首次出现顺序
+    const groups = [];
+    const byWeapon = new Map();
+    for (const r of recipes) {
+      let g = byWeapon.get(r.weapon);
+      if (!g) {
+        g = { weapon: r.weapon, recipes: [] };
+        byWeapon.set(r.weapon, g);
+        groups.push(g);
+      }
+      g.recipes.push(r);
     }
+
+    const process = (i) => {
+      if (i >= groups.length) return;
+      const group = groups[i];
+      if (group.recipes.length === 1) {
+        applyEvolution(group.recipes[0]);
+        process(i + 1);
+        return;
+      }
+      // 同武器多路线：复用 'choice' 停 sim（frame() 已有分支），不引入新 state
+      this.state = 'choice';
+      this.upgrade.openEvolutionChoice(group.recipes, (idx) => {
+        applyEvolution(group.recipes[idx]);
+        this.resumeFromUpgrade();
+        process(i + 1); // 罕见：另一把武器也有多条路时，接着弹下一组
+      });
+    };
+    process(0);
   }
 
   onPlayerHit() {

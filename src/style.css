@@ -334,7 +334,12 @@ html, body {
   margin-bottom: 2px;
   box-shadow: 0 0 10px rgba(212,175,55,.35);
   animation: evoReadyPulse 2s ease-in-out infinite;
-  white-space: nowrap;
+  /* 修复：本徽章位于 .uc-body(flex:1 1 auto; min-width:0) 内，紧邻固定 64px 图标。
+     原 nowrap 让长神器名溢出卡片内容区，被 .upgrade-card 的 clip-path 从右侧裁掉末尾。
+     改为限宽 + 允许换行：过长时折行完整显示，短文本仍保持单行原样。 */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 @keyframes evoReadyPulse { 0%, 100% { opacity: 1; } 50% { opacity: .85; } }
 .upgrade-card .uc-evo-ready + .uc-kind { margin-top: 0; }
@@ -342,7 +347,12 @@ html, body {
 /* 方案 B：精炼配方行（卡片最下方单独整行，灰青底，允许换行不溢出） */
 .upgrade-card .uc-recipe {
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  /* 关键：本行是 .upgrade-card 纵向 flex 的直接子项，默认 flex-shrink:1。
+     在受限高度容器（尤其触屏 #upgrade-cards{max-height:70vh}）中可能被压缩，
+     行盒高度小于换行后所需高度 → 末尾一行被裁。固定为不伸缩，保证内容高度撑开。 */
+  flex: 0 0 auto;
   font-size: 11px;
   line-height: 1.5;
   color: #9fc5ff;
@@ -353,7 +363,11 @@ html, body {
   padding: 6px 10px;
   white-space: normal;
   word-break: break-word;
+  /* 比 break-word 更强：任何超长片段（含「等 N 种 ›」后缀粘连长名称时）都能折行 */
+  overflow-wrap: anywhere;
 }
+/* 「等 N 种 ›」作为整体后缀，禁止被拆到两行造成末尾残缺 */
+.upgrade-card .uc-recipe .uc-recipe-more { white-space: nowrap; }
 
 /* ---------- 结算界面 ---------- */
 #gameover-screen,

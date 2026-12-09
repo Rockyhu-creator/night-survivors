@@ -1,14 +1,20 @@
 import { RECIPES, ARTIFACTS, WEAPONS, PASSIVES, unlockInCollection } from './data.js';
 
-// 返回当前可进化的配方（满级武器 + 持有被动 + 尚未拥有该神器），无则返回 null
+// 返回当前「所有」可进化配方（满级武器 + 持有被动 + 尚未拥有该神器），按 RECIPES 顺序。
+// 双配方武器（blade: storm/crimson、lightning: stormcall/tempest）会同时返回同武器多条路线，
+// 由调用方决定是逐件合成还是弹选择，不再由数组顺序替玩家选死。
+export function findEvolvableRecipes(player, weaponSystem) {
+  return RECIPES.filter((r) => {
+    if (weaponSystem.weaponLevel(r.weapon) < WEAPONS[r.weapon].maxLevel) return false;
+    if (!player.passives.has(r.passive)) return false;
+    if (weaponSystem.hasArtifact(r.artifact)) return false;
+    return true;
+  });
+}
+
+// 向后兼容：原语义为「第一条可进化配方」，内部改为取新函数结果首项（hasEvolvable 等调用点不变）
 export function findEvolvableRecipe(player, weaponSystem) {
-  for (const r of RECIPES) {
-    if (weaponSystem.weaponLevel(r.weapon) < WEAPONS[r.weapon].maxLevel) continue;
-    if (!player.passives.has(r.passive)) continue;
-    if (weaponSystem.hasArtifact(r.artifact)) continue;
-    return r;
-  }
-  return null;
+  return findEvolvableRecipes(player, weaponSystem)[0] || null;
 }
 
 // 玩家是否已有任何可进化配方
