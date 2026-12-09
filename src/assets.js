@@ -66,6 +66,8 @@ const files = {
   art_cataclysm: 'art_cataclysm.png',
   art_bloodpact: 'art_bloodpact.png',
   art_absolution: 'art_absolution.png',
+  art_edgefall: 'art_edgefall.png',
+  art_skywrath: 'art_skywrath.png',
   portrait_wanderer: 'portrait_wanderer.png',
   portrait_saint: 'portrait_saint.png',
   portrait_berserker: 'portrait_berserker.png',
@@ -178,6 +180,8 @@ const LAZY_KEYS = new Set([
   'event_slaughter', 'event_swiftblade', 'event_ironwill', 'event_harvest',
   'badge_firstblood', 'badge_survivor', 'badge_bosslayer', 'badge_evolved',
   'badge_flawless', 'badge_slayer1000', 'badge_nightfall', 'badge_ultimate',
+  // 暴击主题神器 icon（进化抉择/图鉴才用，非开局必需）
+  'art_edgefall', 'art_skywrath',
 ]);
 // 关键集 = files 中除懒加载键外的全部（含 player/passive/art/weapon/敌人/gem/ground/decal/chest/各 menu 图标 等）
 const CRITICAL_KEYS = Object.keys(files).filter((k) => !LAZY_KEYS.has(k));

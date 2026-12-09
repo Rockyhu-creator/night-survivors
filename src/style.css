@@ -298,6 +298,23 @@ html, body {
   display: flex; flex-direction: column; gap: 10px;
   text-align: left;
 }
+/* 窄桌面视口：3×320 + 2×26 = 1012px 定宽会被 html/body 的 overflow:hidden 左右裁切。
+   断点取 1020px（1012 + 少量余量），保证 960~1020 及更宽桌面都不裁切；
+   触屏端由下方 .touch-device 规则接管（column + overflow-y:auto），这里用
+   html:not(.touch-device) 明确排除，避免 flex:1 1 0 在 column 主轴把卡片压扁。 */
+@media (max-width: 1020px) {
+  html:not(.touch-device) #upgrade-cards {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    justify-content: center;
+  }
+  html:not(.touch-device) .upgrade-card {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 320px;
+  }
+}
 .upgrade-card .uc-top { display: flex; flex-direction: row; align-items: center; gap: 14px; }
 .upgrade-card:nth-child(2) { animation-delay: .08s; }
 .upgrade-card:nth-child(3) { animation-delay: .16s; }

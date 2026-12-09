@@ -606,7 +606,7 @@ export class Game {
   }
 
   // 开箱进化：同一武器有多条可进化路线时弹「进化抉择」由玩家定，
-  // 不再由 RECIPES 数组顺序替玩家选（blade: storm/crimson；lightning: stormcall/tempest）。
+  // 不再由 RECIPES 数组顺序替玩家选（blade: storm/crimson/edgefall；lightning: stormcall/tempest/skywrath）。
   // 不同武器各有 1 条路时仍按序逐件合成，不弹窗（避免一次开箱弹多次）。
   onChestOpened(chest = {}) {
     const recipes = findEvolvableRecipes(this.player, this.weapons);

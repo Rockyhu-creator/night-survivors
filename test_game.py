@@ -694,12 +694,14 @@ with sync_playwright() as p:
     expect('武器图鉴 16 个配色标签', wcodex['tags'] == 16)
     page.click('#btn-codex-weapons-topback')
     page.wait_for_timeout(200)
-    # 点「神器图鉴」→ 18 个神器（含圣洁吞噬已解锁）
+    # 点「神器图鉴」→ 卡片数应对齐 ARTIFACTS 定义总数（含圣洁吞噬已解锁）
+    # 期望值从浏览器 window.__artifacts 动态读取，避免每次扩充神器都要同步改这个写死的常量。
     page.click('#codex-hub-grid .codex-hub-card[data-target="artifacts"]')
     page.wait_for_timeout(300)
     expect('图鉴 圣洁吞噬 已解锁', page.evaluate("""() => [...document.querySelectorAll('#codex-artifacts .codex-card')].some(c => !c.classList.contains('locked') && c.textContent.includes('圣洁吞噬'))"""))
     acodex = page.evaluate("() => document.querySelectorAll('#codex-artifacts .codex-card').length")
-    expect('神器图鉴 18 张', acodex == 18)
+    acodex_expected = page.evaluate("() => Object.keys(window.__artifacts || {}).length") or 20  # 回落：模块未挂载时按当前 20 件
+    expect(f'神器图鉴 {acodex_expected} 张', acodex == acodex_expected)
     page.click('#btn-codex-artifacts-topback')
     page.wait_for_timeout(200)
     # 点「被动图鉴」→ 13 张被动

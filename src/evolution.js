@@ -1,7 +1,7 @@
 import { RECIPES, ARTIFACTS, WEAPONS, PASSIVES, unlockInCollection } from './data.js';
 
 // 返回当前「所有」可进化配方（满级武器 + 持有被动 + 尚未拥有该神器），按 RECIPES 顺序。
-// 双配方武器（blade: storm/crimson、lightning: stormcall/tempest）会同时返回同武器多条路线，
+// 多路线武器（blade: storm/crimson/edgefall、lightning: stormcall/tempest/skywrath）会同时返回同武器多条路线，
 // 由调用方决定是逐件合成还是弹选择，不再由数组顺序替玩家选死。
 export function findEvolvableRecipes(player, weaponSystem) {
   return RECIPES.filter((r) => {

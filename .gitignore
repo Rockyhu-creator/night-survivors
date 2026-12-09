@@ -6,6 +6,7 @@ dist/
 .cache/
 .ai_passive_raw
 .ai_ult_raw
+.ai_artifact_raw
 __pycache__/
 *.pyc
 vite.config.js.timestamp-*

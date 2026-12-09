@@ -122,6 +122,14 @@ function getGlowSprite(key, size, color) {
       g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(c, c, s * 0.15, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(c - s * 0.05, c - s * 0.04, s * 0.05, 0, Math.PI * 2); g.fill();
     },
+    // 绝命刃雨(觉醒)：白金连环飞刃（主刃 + 尾部三链环），区别星陨金彗/千刃青碎片
+    edgeblade(g, s, col) {
+      const c = s / 2; g.fillStyle = col;
+      g.beginPath(); g.moveTo(s * 0.92, c); g.lineTo(c, s * 0.30); g.lineTo(s * 0.24, c); g.lineTo(c, s * 0.70); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = s * 0.055;
+      for (let i = 0; i < 3; i += 1) { g.beginPath(); g.arc(s * (0.19 - i * 0.06), c, s * 0.05, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.moveTo(s * 0.88, c); g.lineTo(c, s * 0.42); g.lineTo(s * 0.36, c); g.closePath(); g.fill();
+    },
   };
   const _shapeCache = new Map();
   function getShapeSprite(shapeKey, size, color) {
@@ -141,6 +149,7 @@ function getGlowSprite(key, size, color) {
       case 'sanguine': return awakenId === 'bloodpact' ? 'bloodheart' : 'fang';
       case 'aegis': return awakenId === 'bastion' ? 'ward' : 'bolt';
       case 'warden': return awakenId === 'sentinel' ? 'eyebolt' : 'orbiter';
+      case 'blade':  return awakenId === 'edgefall' ? 'edgeblade' : null;
       default: return null;
     }
   }
@@ -197,6 +206,12 @@ function getMatrixSigilSprite() {
 const REND_DPS = 16;
 const REND_DURATION = 3;
 
+// ===== 绝命刃雨 / 裂天雷狱 数值锚点（全部 [PLACEHOLDER 待真机校准]）=====
+const EDGEFALL_CRIT_BONUS = 0.35;   // 飞刃每发暴击率加成（+35%，随 CRIT_CHANCE_CAP 75% 封顶）
+const EDGEFALL_CHAIN_DAMAGE = 16;   // 暴击迸射连环追刃单发基础伤害
+const EDGEFALL_CHAIN_SPEED = 420;   // 连环追刃初速
+const SKYWRATH_CRIT_MUL_BONUS = 0.8; // 雷霆每跳暴击伤害倍率加成（critMul 之上 +0.8x）
+
 // ===== v2.0 神器扩充：配色锚点 + 机制/觉醒查表（RL1/RL4：辉光全走缓存 sprite）=====
 // VISUAL_PRESETS 以「武器 visual 键」为索引，提供投射物渲染用的主色与缓存辉光参数；
 // 神器觉醒投射物用自身 glowKey 覆盖（fatalis/mirage/...），主色更亮一档。
@@ -214,6 +229,7 @@ const VISUAL_PRESETS = {
 const ARTIFACT_TINT = {
   fatalis: '#ffcf4d', retribution: '#ff7a7a', mirage: '#b98cff', bastion: '#a9e6ff',
   sentinel: '#9affce', cataclysm: '#ffb46c', bloodpact: '#ff6f88', absolution: '#f3e8c0',
+  edgefall: '#fff4cf', skywrath: '#a8e6ff', // 绝命刃雨：白金飞刃 / 裂天雷狱：冰蓝白雷霆
 };
 // 取辉光/主色参数：artGlowKey 优先（神器用自身 glow 缓存键，避免与基础形态同 key 串色）
 function applyVisual(p, visual, artGlowKey) {
@@ -246,6 +262,8 @@ const ARTIFACT_BEHAVIORS = {
   cataclysm(ws, weapon, dt) { ws.tickCataclysm(weapon, dt); },
   bloodpact(ws, weapon, dt) { ws.tickBloodpact(weapon, dt); },
   absolution(ws, weapon, dt) { ws.tickAbsolution(weapon, dt); },
+  edgefall(ws, weapon, dt) { ws.tickEdgefall(weapon, dt); },
+  skywrath(ws, weapon, dt) { ws.tickSkywrath(weapon, dt); },
 };
 
 export class WeaponSystem {
@@ -811,8 +829,11 @@ export class WeaponSystem {
     const firstX = current.x, firstY = current.y;
     const points = [{ x: firstX, y: firstY - 360, sky: true }, { x: firstX, y: firstY }];
     let remaining = s.chains;
+    // 裂天雷狱(skywrath)：逐发暴击加成透传，首跳与链式跳跃均带（默认 0 = 原行为不变）
+    const critBonus = s.critBonus || 0;
+    const critMulBonus = s.critMulBonus || 0;
     hitSet.add(current);
-    this.hitEnemy(current, s.damage * game.player.damageMul, 0, 0, color);
+    this.hitEnemy(current, s.damage * game.player.damageMul, 0, 0, color, critBonus, critMulBonus);
     while (remaining > 0) {
       const next = game.enemies.enemiesNear(current.x, current.y, s.chainRange)
         .filter((e) => !hitSet.has(e) && e.hp > 0)
@@ -820,7 +841,7 @@ export class WeaponSystem {
       if (!next) break;
       hitSet.add(next);
       points.push({ x: next.x, y: next.y });
-      this.hitEnemy(next, s.damage * game.player.damageMul * 0.85, 0, 0, color);
+      this.hitEnemy(next, s.damage * game.player.damageMul * 0.85, 0, 0, color, critBonus, critMulBonus);
       current = next;
       remaining -= 1;
     }
@@ -976,6 +997,23 @@ export class WeaponSystem {
           kind: 'blade', x: e.x, y: e.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300,
           speed: 300, damage: 14 * player.damageMul, pierce: 1, life: 1.2, spin: 0,
           hitSet: new Set(), tint: '#ffcf4d', glowKey: 'starfall', glowColor: 'rgba(255,207,77,0.9)', glowSize: 44, awaken: null,
+        });
+      }
+    } else if (p.awaken === 'edgefall' && res.isCrit) {
+      // 绝命刃雨：暴击迸射 3 枚「连环追刃」——按距离依次锁定第 0/1/2 近敌，
+      // 定向追踪而非随机散射（区别于命运星轨 2 枚全随机碎片）；白金配色、awaken:null 防无限连锁。
+      for (let k = 0; k < 3; k += 1) {
+        const tgt = this.pickTarget(k) || e;
+        const a = Math.atan2(tgt.y - e.y, tgt.x - e.x);
+        this.projectiles.push({
+          kind: 'blade', x: e.x, y: e.y,
+          vx: Math.cos(a) * EDGEFALL_CHAIN_SPEED, vy: Math.sin(a) * EDGEFALL_CHAIN_SPEED,
+          speed: EDGEFALL_CHAIN_SPEED, homing: 300, // 连环追踪，区别于 fatalis 无追踪
+          damage: EDGEFALL_CHAIN_DAMAGE * player.damageMul, pierce: 2, life: 1.6, spin: 0,
+          hitSet: new Set(),
+          tint: '#fff4cf', shape: 'edgeblade',
+          glowKey: 'edgefall', glowColor: 'rgba(255,244,207,0.9)', glowSize: 42,
+          awaken: null, // 迸射追刃不再触发二次迸射，杜绝无限连锁
         });
       }
     } else if (p.awaken === 'mirage' && player.passives.has('dodge')) {
@@ -1474,6 +1512,55 @@ export class WeaponSystem {
         if (rn.awaken === weapon.id && Math.hypot(player.x - rn.x, player.y - rn.y) < rn.burstRadius) { inRune = true; break; }
       }
       player.absolutionDR = inRune ? 0.8 : 1;
+    }
+  }
+
+  // 绝命刃雨(edgefall)：高频白金飞刃 + 暴击率放大。
+  // 频率高于千刃风暴(0.12)，单发命中带 critBonus，暴击时由 _applyAwakenHit 迸射连环追刃。
+  tickEdgefall(weapon, dt) {
+    const player = this.game.player;
+    if (this.game.enemies.enemies.length === 0) return;
+    weapon.timer -= dt;
+    if (weapon.timer <= 0) {
+      weapon.timer += 0.1 * (player.cooldownMul || 1); // [PLACEHOLDER 待真机校准] 0.1s 一轮高频倾泻
+      const n = 3; // [PLACEHOLDER 待真机校准] 每轮 3 枚
+      for (let i = 0; i < n; i += 1) {
+        const target = this.pickTarget(i);
+        if (!target) break;
+        const dx = target.x - player.x, dy = target.y - player.y;
+        const d = Math.hypot(dx, dy) || 1;
+        this.projectiles.push({
+          kind: 'blade', x: player.x, y: player.y,
+          vx: (dx / d) * 460, vy: (dy / d) * 460, // [PLACEHOLDER 待真机校准] 速度
+          damage: 20 * player.damageMul, pierce: 2, life: 1.4, spin: 0, hitSet: new Set(), // [PLACEHOLDER 待真机校准] 伤害
+          tint: ARTIFACT_TINT.edgefall, shape: 'edgeblade',
+          glowKey: 'edgefall', glowColor: 'rgba(255,244,207,0.9)', glowSize: 44,
+          awaken: 'edgefall',
+          critBonus: EDGEFALL_CRIT_BONUS,
+        });
+      }
+    }
+  }
+
+  // 裂天雷狱(skywrath)：冰蓝白雷霆连锁轰击 + 暴击伤害放大。
+  // 走 strikeLightning 的 critMulBonus 透传（含链式跳跃），与 stormcall 金雷/tempest 紫电视觉/数值均区分。
+  tickSkywrath(weapon, dt) {
+    const player = this.game.player;
+    if (this.game.enemies.enemies.length === 0) return;
+    weapon.timer -= dt;
+    if (weapon.timer <= 0) {
+      weapon.timer += 1.0 * (player.cooldownMul || 1); // [PLACEHOLDER 待真机校准] 1.0s 一轮
+      const strikes = 3; // [PLACEHOLDER 待真机校准] 每轮 3 道落雷
+      for (let i = 0; i < strikes; i += 1) {
+        const target = this.pickTarget(i);
+        if (!target) break;
+        this.strikeLightning(target, {
+          damage: 38 * player.damageMul, // [PLACEHOLDER 待真机校准]
+          chains: 5, chainRange: 200,    // [PLACEHOLDER 待真机校准] 5 跳
+          color: '#a8e6ff',
+          critMulBonus: SKYWRATH_CRIT_MUL_BONUS,
+        }, new Set());
+      }
     }
   }
 

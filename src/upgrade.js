@@ -260,7 +260,7 @@ export class UpgradeSystem {
   }
 
   // 同武器多配方进化抉择：复用通用三选一渲染器（不新造 state，game.js 已置 'choice' 停 sim）。
-  // 让用户在 storm/crimson、stormcall/tempest 等同武器路线间自主选择，而非被 RECIPES 顺序锁死。
+  // 让用户在 blade 的 storm/crimson/edgefall、lightning 的 stormcall/tempest/skywrath 等同武器路线间自主选择，而非被 RECIPES 顺序锁死。
   openEvolutionChoice(recipes, onChoose) {
     this.mode = 'evolution';
     if (this.actionsBar) this.actionsBar.classList.add('hidden'); // Reroll/Banish 是升级专属

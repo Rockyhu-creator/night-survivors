@@ -1137,6 +1137,9 @@ export const ARTIFACTS = {
   cataclysm:  { id: 'cataclysm',  name: '碎甲天罚',   icon: 'art_cataclysm',  baseWeapon: 'maul',      rarity: 'normal', desc: '天罚随甲生威,冲击波击退硬直' },
   bloodpact:  { id: 'bloodpact',  name: '血契荆棘',   icon: 'art_bloodpact',  baseWeapon: 'sanguine',  rarity: 'normal', desc: '血契成,吸血化热,溢血成盾' },
   absolution: { id: 'absolution',  name: '镇魂赦令',   icon: 'art_absolution', baseWeapon: 'resolve',   rarity: 'normal', desc: '镇魂赦令,立于符文中伤减更甚' },
+  // ===== 暴击主题神器扩充（2026-07-28）：blade+critrate / lightning+critdmg =====
+  edgefall:  { id: 'edgefall',   name: '绝命刃雨',   icon: 'art_edgefall',  baseWeapon: 'blade',     rarity: 'normal', desc: '高频白金飞刃倾泻,暴击率提升,暴击迸射连环追刃' },
+  skywrath:  { id: 'skywrath',   name: '裂天雷狱',   icon: 'art_skywrath',  baseWeapon: 'lightning', rarity: 'normal', desc: '冰蓝雷霆连锁轰击,暴击伤害剧增' },
 };
 
 // ---------- 合成配方 ----------
@@ -1162,6 +1165,9 @@ export const RECIPES = [
   { weapon: 'maul',      passive: 'armor',      artifact: 'cataclysm' },
   { weapon: 'sanguine',  passive: 'regen',      artifact: 'bloodpact' },
   { weapon: 'resolve',   passive: 'guard',      artifact: 'absolution' },
+  // ===== 暴击主题配方扩充（2026-07-28）：critrate/critdmg 由单配方升级为双配方，原配方保留 =====
+  { weapon: 'blade',     passive: 'critrate',   artifact: 'edgefall' },
+  { weapon: 'lightning', passive: 'critdmg',    artifact: 'skywrath' },
 ];
 
 const COLLECTION_KEY = 'night_survivors_collection';

@@ -92,6 +92,8 @@ AI_OWNED = {
     "sk_eco_gate_nightmare.png","sk_eco_nightmare.png","sk_eco_keystone_hoarder.png",
     "sk_utl_root.png","sk_utl_cd.png","sk_utl_crit.png","sk_utl_critdmg.png",
     "sk_utl_magnet.png","sk_utl_dodge.png","sk_utl_regen.png","sk_utl_keystone_efficient.png",
+    # 暴击主题神器 icon（由 gen_assets.sh / AI 生图管线独占，禁止程序化生成器覆盖）
+    "art_edgefall.png", "art_skywrath.png",
 }
 
 def save(img, name, scale=1):
