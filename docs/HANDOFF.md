@@ -1,6 +1,6 @@
 # 夜裔幸存者 · 项目 Handoff 文档
 
-> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-12-09（v5.14.1：三处真机BUG修复——合成引导徽章nowrap溢出被clip-path裁末字改限宽折行、双配方武器进化路线被RECIPES数组顺序锁死改开箱弹「进化抉择」由玩家选、同帧开箱进化+升级竞争吞选择给processLevelUps加state守卫；独立QA 24/24PASS；神器配方仍18条不扩产; v5.14：可玩性三件套——血裔主动技「奥义」6技(Q键/移动按钮,固定CD不乘cooldownMul、不读statScale、走hitEnemy)+局内命运抉择8事件(每2~3min三选一,复用升级卡片UI,v1永久乘区无回滚)+结算Build复盘与8里程碑(DPS埋点+胜负两页同渲染)+22张专属图标(ult_/event_/badge_,gen_feature_icons.py管线);独立QA真机23/23PASS,修狂战nearestTo错对象Bug; v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
+> 供新会话窗口快速接手项目的上下文文档。最后更新：2026-12-09（v5.14.2：暴击主题双神器扩充——绝命刃雨edgefall(blade满级+致命专注:0.1s×3枚高频白金飞刃,critBonus+0.35,暴击迸射3枚定向连环追刃,专属edgeblade剪影)+裂天雷狱skywrath(雷霆审判满级+毁灭之刃:冰蓝白#a8e6ff落雷×3,critMulBonus+0.8,chains5,strikeLightning暴击参数首跳+链式透传默认0保原18件无回归);ARTIFACTS与RECIPES 18→20+2张专属图标(80×80 RGBA,AI_OWNED保护,LAZY_KEYS懒加载);独立QA PASS(附CONCERNS)/CONDITIONAL GO,真机验暴击三参与三卡进化抉择桌面/触屏;全量回归245PASS/4FAIL(1个图鉴常量过时本版已修,另4个与本次无关历史遗留);B1/B2/B3/B6已闭环,下轮技术债仅B4/B5;v5.14.1「不扩产」按用户决策改为扩产2条;玩家新手指引文案18→20套配方;数值均标[PLACEHOLDER待真机校准]; v5.14.1：三处真机BUG修复——合成引导徽章nowrap溢出被clip-path裁末字改限宽折行、双配方武器进化路线被RECIPES数组顺序锁死改开箱弹「进化抉择」由玩家选、同帧开箱进化+升级竞争吞选择给processLevelUps加state守卫；独立QA 24/24PASS；神器配方仍18条不扩产; v5.14：可玩性三件套——血裔主动技「奥义」6技(Q键/移动按钮,固定CD不乘cooldownMul、不读statScale、走hitEnemy)+局内命运抉择8事件(每2~3min三选一,复用升级卡片UI,v1永久乘区无回滚)+结算Build复盘与8里程碑(DPS埋点+胜负两页同渲染)+22张专属图标(ult_/event_/badge_,gen_feature_icons.py管线);独立QA真机23/23PASS,修狂战nearestTo错对象Bug; v5.13：云存档系统(自建Python账号密码API+防刷四层:全局40/时·单IP5个/天·连错5次锁15分钟·scrypt信号量闸门 + 前端60s定时/卸载兜底同步 + 顶部独立入口登录后显示用户名 + 云端存档导入前本地备份保3份) + 腾讯云HTTPS部署沉淀(ns.aiskillsedu.online,deploy.sh四模式+EXTRA_DOMAINS/tls_proxy.py绕SSH-DPI); 神器特效全局巡检8件(断罪改thrust直线锋线根治tint字段不匹配致strokeStyle=undefined、镇魂赦令拆出白金圣钟+反向六芒圣环+上升光尘、永恒壁垒六边纹加旋转脉动); v5.6~v5.12 宠物系统连续迭代详见 §0ag~§0am; v5.5：肥波尿液攻击修复(攻击触发去掉70px贴身死锁改ENGAGE_RANGE内即发动,尿液飞溅放大6x5+描边)+宠物商店删「无宠物」卡; v5.4：宠物完全不可见修复(渲染坐标未转屏幕坐标:PetSystem.draw/Pet.draw漏传cam,世界坐标直接画到已平移ctx→屏幕外;改 x-cam.ox/y-cam.oy+水洼飞溅同步); v5.3：宠物拾取不生效修复(_hasNearbyGem误用this.game.pickupSystem应为this.game.pickups)+跟随算法重写(贴身跟随血裔为主/拾取攻击短暂偏离/FOLLOW_LEASH=240钳制/共用行为CD=2.0s); v5.2：宠物屏幕钳制+吸附范围扩大(magnetRadius 80→170/pickupRadius 30→52)+永夜使徒初始光环修复(渲染层漏 innateWeapons,重构 drawAuraRingColored 支持紫配色)+宠物改名肥波/肥强; v5.1：宠物选中失效修复+美短图标暗底可见性+微信域名验证; v5.0：宠物战斗拾取系统; v4.3.6：永夜使徒无初始武器死锁修复(槽外固有永夜光环起手); v4.3.5：永夜化身boss重绘；v4.3.4：apostle portrait 彩色重绘；v4.3：P9 遗漏补漏 portrait 选择卡片立绘同步；v4.2：P9 白色系精灵暗底重绘 + 血裔角色差异化立绘；P3b-3~5 精英内容(差异化行为/保底掉落/图鉴分组/HUD) + P4-1 精英悬赏 + P4-2 连杀Combo + P5-1 美术占位统一工具(带标签方块+HTML图标防碎图) + P5-2 移动端真机门禁(≤12ms软告警) + P5-3 精灵缺失断言; v3.14 仓库卫生：.gitignore 补 vite.config.js.timestamp-* 忽略规则(vite每次dev/build生成新临时产物持续污染git status)+§11 回填 v3.13 文档提交哈希 ae95024 并新增「占位行回填」维护红线(制度化先回填再插新行,根治461a5a5那类哈希丢失),未改 src/ 无运行时回归面;v3.13 技能树重叠常驻回归用例(tests/skilltree_overlap.py 8档:桌面3档+真触屏移动端5分支全遍历)+test:skilltree脚本(依赖dev server,刻意不接prebuild);v3.12 桌面技能树布局常量校正(CARD_H 104→160/ROW_H 126→178)消除父子纵向重叠;v3.11 移动端技能树同层重叠修复(renderSkillTree列分配重写:首前置父严格树消菱形坍缩+汇聚节点取双亲中点+按深度层量化列号兜底);v3.10 技能树校验护栏(validate_skilltree.mjs+prebuild钩子)；v3.9 移动端技能树交互重构：顶部分段控件切分支+单分支竖向链+底部抽屉+最小缩放0.6+命中区修复；v3.8 资源加载优化：内容哈希精准缓存+分级懒加载；v3.7 重置弹窗暗黑风+移动端长按复制屏蔽+技能树二叉化重构+前置审计）
 
 ---
 
@@ -793,6 +793,34 @@ const name = document.createElement('h3');
 
 ---
 
+## 0aq. v5.14.2（`4f0763b` · 暴击主题双神器扩充：绝命刃雨 + 裂天雷狱，配方 18→20）
+
+**触发**：用户决策在 v5.14.1「不扩产 18 条」结论之上追加 2 件暴击主题神器，正是 §0ap-D 当时列出但未采用的备选补配方。分工：artifact-art 出 2 张图标 → artifact-eng 实现 → artifact-qa 独立验收 → artifact-fixer 修发版门禁 → artifact-release 出发布方案并执行发版。
+
+### A. 数据层（`src/data.js`）
+- `ARTIFACTS` 追加 `edgefall`/`skywrath`（`rarity:'normal'`，`baseWeapon: blade/lightning`）；`RECIPES` 追加 2 条，**追加在数组末尾**，不动原 18 条顺序（保 v5.14.1 的 `findEvolvableRecipes` 分组语义）。18→20，`window.__artifacts = ARTIFACTS` 自动供图鉴与测试读取。
+
+### B. 绝命刃雨 edgefall（`src/weapons.js`）
+- `ARTIFACT_TINT.edgefall='#fff4cf'`；`getShapeSprite` 新增 `edgeblade`（菱形主刃+尾部三链环），`case 'blade'` 仅 `awakenId==='edgefall'` 时返回，其余武器剪影零改动。
+- `tickEdgefall` 0.1s×3 枚、`critBonus=EDGEFALL_CRIT_BONUS(0.35)`；暴击由 `_applyAwakenHit` 迸射 3 枚 `pickTarget(k)` 定向追踪追刃、`awaken:null` 防无限连锁。常量 `EDGEFALL_CHAIN_DAMAGE=16` / `EDGEFALL_CHAIN_SPEED=420`。
+
+### C. 裂天雷狱 skywrath（`src/weapons.js`）
+- `strikeLightning` 新增 `const critBonus = s.critBonus || 0; const critMulBonus = s.critMulBonus || 0`，首跳与 while 链式跳跃的 `hitEnemy` 各多传两参；**默认 0 = 原 18 件行为不变**（本版最重要的回归护栏）。
+- `tickSkywrath` 1.0s×3 道、`chains:5`/`chainRange:200`、`color:'#a8e6ff'`、`critMulBonus=SKYWRATH_CRIT_MUL_BONUS(0.8)`，与 stormcall 金雷 / tempest 紫电视觉与数值均区分。
+
+### D. 资产与保护
+- 2 张 PNG 80×80 RGBA、边缘泛洪键控；`src/assets.js` 进 `files` + `LAZY_KEYS`（非开局必需，懒加载）；`gen_assets.py` `AI_OWNED` 登记防覆盖；`.gitignore` 加 `.ai_artifact_raw`。`vite.config.js` 的 `__ASSET_HASHES__` 按文件内容 sha256 自动生成，2 张新图自带 `?v=` 精准缓存，不击穿旧图。
+
+### E. 发版门禁修复 + 文档/玩家文案（artifact-fixer）
+- B1 `style.css @media (max-width:1020px) html:not(.touch-device)` 修窄桌面三卡裁切（8 档真机零裁切，断点 1020px 经主理人批准保持）；B2 `test_game.py` 图鉴断言动态化 + `data.js` 暴露 `window.__artifacts`；B3 `evolution.js`/`game.js`/`upgrade.js` 三处注释同步多路线；B6 `index.html:287` 配方数 18→20 套；`.gitignore` 加 `.ai_artifact_raw`。均不改玩法数值。
+
+### F. 验证与质量门
+- 独立 QA Playwright 真机 PASS(附 CONCERNS)/CONDITIONAL GO：暴击三参生效、三卡进化抉择桌面/触屏、图鉴 20 张、build Exit 0（20 模块）、原 18 件无回归、0 pageerror；全量回归**复跑 245 PASS / 4 FAIL**（修复前基线 244/5，B2 已修；4 个历史遗留 FAIL 与本版无关）。
+- `npx vite build --outDir .ns-build-2x` 通过；产物 PNG 190 张（上版 188 + 2）。代码提交 13 个路径（11 个已跟踪文件 + 2 张 PNG）。
+- **遗留风险**：下轮技术债仅 **B4**（projShape 死分支 / applyVisual 无回退）与 **B5**（RECIPES.find 无兜底）；另有 3 项不占 B 编号 —— 4 个历史遗留 FAIL 待清理、全部新增数值 `[PLACEHOLDER 待真机校准]` 平衡未判定、skywrath 低暴击率 build 收益偏弱；另有 `index.html:285`「共 18 把武器」既有历史口径问题（与本版无关，登记下轮）。**B1/B2/B3/B6 均已闭环，不列为未解决风险。**
+
+---
+
 ## 1. 项目概览
 
 **项目名称**：夜裔幸存者（Night Survivors）
@@ -1122,7 +1150,8 @@ npm run test:skilltree
 > ⚠️ **必须带 `^` 锚定**：本节正文（以及 §0p）为讲清这条规则，会在散文里多次提到 `(本次文档提交)` 这个字符串，不加锚定的 `grep -c '(本次文档提交)'` 会把这些说明文字一并计入，**数值随文档措辞增删而漂移、恒 > 1**，永远不等于 1。占位符的真实语义是**代码块里一行提交记录的行首前缀**，只有行首锚定才对应这个语义。
 
 ```
-(本次文档提交) docs: v5.14.1 CHANGELOG + HANDOFF 同步(§0ap 合成引导截断+双配方进化抉择+同帧竞争修复,指向 5e5b78a) + §11 回填 66b0494(v5.14 文档提交) | 自身哈希待下一版回填
+(本次文档提交) docs: v5.14.2 CHANGELOG + HANDOFF 同步(§0aq 暴击主题双神器扩充:绝命刃雨+裂天雷狱,配方18→20+2张图标+发版门禁修复,指向 4f0763b) + §11 回填 7444425(v5.14.1 文档提交) | 自身哈希待下一版回填
+7444425 docs: v5.14.1 CHANGELOG + HANDOFF 同步(§0ap 合成引导截断+双配方进化抉择+同帧竞争修复,指向 5e5b78a) + §11 回填 66b0494(v5.14 文档提交)
 66b0494 docs: v5.14 CHANGELOG + HANDOFF 同步(§0ao 可玩性三件套:血裔奥义+命运抉择+结算复盘+22张图标,指向 ded9c93) + §11 回填 18351c1(v5.13 文档提交)
 18351c1 docs: v5.13 CHANGELOG + HANDOFF 同步(§0an 云存档系统+防刷四层+腾讯云HTTPS部署沉淀+神器特效区分巡检8件,指向 a6ff3b7) + §11 回填 920c03a(v5.12 文档提交)
 920c03a docs: v5.12 CHANGELOG + HANDOFF 同步(§0am 宠物放大一倍+尿渍放大三倍) + §11 回填 60c5c24(v5.11 文档提交)

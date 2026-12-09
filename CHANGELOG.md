@@ -5,6 +5,30 @@
 
 ---
 
+## v5.14.2（2026-12-09 · `4f0763b`）
+
+### 新增
+- **绝命刃雨（edgefall）**：配方 `blade`（血之飞刃·满级）+ `critrate`（致命专注）。`tickEdgefall` 每 0.1s 倾泻 3 枚高频白金飞刃（`#fff4cf`），单发透传 `critBonus=0.35` 暴击率加成（受 `CRIT_CHANCE_CAP=0.75` 封顶）；暴击时由 `_applyAwakenHit` 迸射 3 枚**定向追踪**连环追刃（`homing:300` / `pierce:2` / 16 伤 / 420 速，`awaken:null` 杜绝无限连锁）。专属 `edgeblade` 菱形剪影 + 尾部三链环，与星陨金彗/千刃青碎片可辨。
+- **裂天雷狱（skywrath）**：配方 `lightning`（雷霆审判·满级）+ `critdmg`（毁灭之刃）。`tickSkywrath` 每 1.0s 落 3 道冰蓝白 `#a8e6ff` 雷霆（38 伤 / `chains:5` / `chainRange:200`），`critMulBonus=0.8` 经 `strikeLightning` **新增的暴击参数透传**覆盖首跳与全部链式跳跃；两个参数默认 0，**原 18 件神器行为逐字节不变、无回归**。
+- **2 张专属图标**：`public/assets/art_edgefall.png`(3359B) / `art_skywrath.png`(4372B)，80×80 RGBA、边缘泛洪键控。`src/assets.js` 注册进 `files` + `LAZY_KEYS`（进化抉择/图鉴才用，走懒加载不拖首屏）；`gen_assets.py` 加入 `AI_OWNED` 保护集，防程序化生成器覆盖；`.gitignore` 补 `.ai_artifact_raw`（AI 原图不入库）。
+- `ARTIFACTS` 与 `RECIPES` 均 **18 → 20**，神器图鉴卡片同步扩为 20 张。
+
+### 修复（发版门禁修复 + 文档/玩家文案同步，均不触及玩法数值）
+- **B1 窄桌面三卡裁切**（独立 QA CONCERNS，Minor）：新增 2 条配方后 blade/lightning 各有 3 条进化路线，`openEvolutionChoice` 复用 `#upgrade-cards` 渲染 3 张定宽 320px 卡（+gap 26px、无 wrap、父容器居中），在 960–979px 起的窄桌面视口被 `overflow:hidden` 左右各裁约 10px；触屏走纵向滚动不受影响。修复：`src/style.css` 新增 `@media (max-width:1020px)` 且以 `html:not(.touch-device)` 限定，`#upgrade-cards` 改 100% 宽 + `padding:0 12px` + `justify-content:center`，`.upgrade-card` 改 `flex:1 1 0;min-width:0;max-width:320px`；断点取 1020px（1012+余量）以消除 1001–1011px 残留裁切，8 档桌面视口 + 触屏 column 布局真机复验零裁切。此即 v5.14.1 §0ap 登记的遗留风险闭环。
+- **B2 图鉴断言写死 18**（发布前必改，`test_game.py:702`）：`expect('神器图鉴 18 张', acodex == 18)` 导致扩充后全量回归恒 FAIL。改为从浏览器 `window.__artifacts` 动态读取（回落 20），`src/data.js` 暴露 `window.__artifacts = ARTIFACTS`；断言名随数量动态化，日后扩充神器无需再同步改测试常量。复跑 `PASS 神器图鉴 20 张`。
+- **B3 过时注释**（文档债）：`src/evolution.js:4-5` / `src/game.js:609` 两处「双配方武器」注释同步为多路线，`src/upgrade.js:263` 进化抉择注释的路线枚举补 `edgefall` / `skywrath`（`blade: storm/crimson/edgefall`、`lightning: stormcall/tempest/skywrath`），均无功能影响。
+- **B6 玩家新手指引文案同步**：`index.html:287`「共 18 套配方等你集齐」→「共 **20 套配方**等你集齐」，与实际 `RECIPES=20` 及本版帮助页口径一致。QA 复验源码与构建产物均为 20、旧文案已清除；`index.html:285`「共 18 把武器」属既有历史口径问题、与本版扩充无关，本版不动，登记下轮。
+- `.gitignore` 补 `.ai_artifact_raw`（AI 原图不入库），消除本轮生成物对工作区的污染。
+
+### 说明
+- **配方 20 条**。v5.14.1 曾据覆盖分析（16/16 武器、13/13 被动无孤儿；190/208 无配方是 build 取舍的品类特性）明确写「不扩产 18 条」；**本版按用户后续决策扩产**，落地的正是当时策划列出但未采用的两条备选补配方 `blade+critrate` / `lightning+critdmg`。原 18 条配方、原神器数值与行为一律不动。
+- **独立 QA（artifact-qa，非开发者）结论 PASS(附 CONCERNS) / CONDITIONAL GO**：Playwright 真机验证暴击三参（critBonus / critMulBonus / 首跳+链式透传）生效、三卡进化抉择桌面/触屏正常、图鉴 20 张、`npx vite build --outDir .ns-build-2x` Exit 0（20 模块）、原 18 件无回归；全程 console error / pageerror = 0。**全量回归复跑 245 PASS / 4 FAIL**（修复前基线 244 PASS / 5 FAIL，减少的 1 个即 B2，已由本版修复）；剩余 **4 个为与本次无关的历史遗留 FAIL**——`A1 数据 BOSSES 各自指向 boss_* 精灵`(:117)、`A1 新Boss 实例用 boss_* 精灵`(:256)、`狼群怪 affixDef.color=琥珀金`(:1557)、`爆破死亡触发爆炸特效(fx.rings)`(:1567)——不涉及本版改动的任何源文件，不阻断本版发布，登记为下轮技术债。
+- **QA 报告的 B1 / B2 / B3 / B6 四项（CONCERNS / 测试资产 / 文档债 / 玩家可见错误）均已在本版闭环**；下轮技术债仅 **B4**（`projShape.case 'blade'` 不可达、`applyVisual` 无空值回退，潜在维护债非现行 bug）与 **B5**（`RECIPES.find` 无兜底，当前 20/20 齐全故安全）。
+- 新增数值（0.1s/3 枚/460 速/20 伤/critBonus 0.35、追刃 16 伤 420 速、1.0s/3 道/38 伤/chains 5/chainRange 200/critMulBonus 0.8）**全部标 `[PLACEHOLDER 待真机校准]`**；QA 仅验功能正确性与无崩溃，**数值平衡未做判定**，交用户真机手感微调；`skywrath` 只给 `critMulBonus` 不给 `critBonus`，低暴击率 build 收益曲线偏弱，列为 Playtest 重点观察项。
+- 改动 11 个已跟踪文件 + 2 张新 PNG（共 13 个提交路径）；源码无硬编码版本号，`version.json` 的 `buildId` 由构建期 `CF_PAGES_COMMIT_SHA` 注入。
+
+---
+
 ## v5.14.1（2026-12-09 · `5e5b78a`）
 
 ### 修复
